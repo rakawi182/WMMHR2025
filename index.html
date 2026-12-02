@@ -9596,7 +9596,7 @@ function mpBase(v,el,t,mk){const g=mpGeom(v),cv=mk?mk(g.w,g.h):document.createEl
   for(let lo=0;lo<360;lo+=30){const a=mpFwd(v,v==='N'?50:-50,lo),b=mpFwd(v,v==='N'?89.9:-89.9,lo);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke();
   for(let lo=0;lo<360;lo+=30){const p=mpFwd(v,v==='N'?52:-52,lo);c.fillText((lo>180?lo-360:lo)+'°',p[0]-8,p[1]+4)}}
  // coastline (Natural Earth 1:110m, optional)
- if(MP.coast!==false){c.strokeStyle='rgba(175,195,220,.7)';c.lineWidth=1.1;c.beginPath();
+ if(MP.coast!==false){c.strokeStyle='rgba(225,236,250,.95)';c.lineWidth=1.6;c.lineJoin='round';c.beginPath();
   for(const ln of mpCoast()){let pen=false;for(const p of ln){const q=mpFwd(v,p[1],p[0]);if(!q){pen=false;continue}if(pen)c.lineTo(q[0],q[1]);else{c.moveTo(q[0],q[1]);pen=true}}}c.stroke()}
  // contours by marching squares on the node grid
  const arr=mpArr(N,el);let mn=1e18,mx=-1e18;for(const x of arr)if(x!=null){if(x<mn)mn=x;if(x>mx)mx=x}
