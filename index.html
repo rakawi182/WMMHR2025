@@ -122,6 +122,27 @@ details.card[open]{padding-bottom:12px}details.card label+label{margin-top:8px}
 <div class="m" style="grid-column:span 2"><small>Bearing uncertainty (GPS ÷ distance)</small><b id="tg-s">—</b></div></section>
 <div id="tg-i" style="margin-top:6px;line-height:1.5">—</div>
 <div style="margin-top:4px">The bearing also drives the TARGET marker in AR LEVEL (overrides the typed azimuth). Elevation stays as typed there.</div></details>
+<details class="card" id="d-pole"><summary>MAGNETIC POLES · BLACKOUT ZONE</summary>
+<section class="grid tgm"><div class="m"><small>North dip pole</small><b id="pl-n">—</b></div><div class="m"><small>South dip pole</small><b id="pl-s">—</b></div>
+<div class="m"><small>To N dip pole</small><b id="pl-dn">—</b></div><div class="m"><small>To S dip pole</small><b id="pl-ds">—</b></div>
+<div class="m"><small>To Caution zone</small><b id="pl-zc">—</b></div><div class="m"><small>To Blackout zone</small><b id="pl-zb">—</b></div>
+<div class="m"><small>Geomagnetic N pole</small><b id="pl-gn">—</b></div><div class="m"><small>Geomagnetic latitude</small><b id="pl-gl">—</b></div></section>
+<div id="pl-i" style="margin-top:6px;line-height:1.5">—</div></details>
+<details class="card" id="d-elem"><summary>FIELD ELEMENTS · UNCERTAINTY</summary>
+<div id="el-t" style="margin-top:8px;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:3px 10px;font-variant-numeric:tabular-nums;line-height:1.5">—</div>
+<div id="el-i" style="margin-top:6px;line-height:1.5">—</div></details>
+<details class="card" id="d-saa"><summary>SOUTH ATLANTIC ANOMALY</summary>
+<section class="grid tgm"><div class="m"><small>Min F · surface</small><b id="sa-s">—</b></div><div class="m"><small>Position · surface</small><b id="sa-sp">—</b></div>
+<div class="m"><small>Min F · 500 km</small><b id="sa-a">—</b></div><div class="m"><small>Position · 500 km</small><b id="sa-ap">—</b></div>
+<div class="m"><small>To SAA minimum</small><b id="sa-d">—</b></div><div class="m"><small>F here</small><b id="sa-f">—</b></div></section>
+<div id="sa-i" style="margin-top:6px;line-height:1.5">—</div></details>
+<details class="card" id="d-map"><summary>MAGNETIC CHARTS · OFFLINE</summary>
+<div style="display:flex;gap:8px;margin-top:8px"><select id="mp-el" aria-label="Element" style="flex:1;font:inherit;color:var(--fg);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px"><option value="D">Declination D</option><option value="I">Inclination I</option><option value="H">Horizontal H</option><option value="F">Total F</option><option value="Z">Vertical Z</option></select>
+<select id="mp-vw" aria-label="View" style="flex:1;font:inherit;color:var(--fg);background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px"><option value="W">World</option><option value="N">North polar</option><option value="S">South polar</option></select></div>
+<div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="white-space:nowrap">Epoch <b id="mp-ep">—</b></span><input id="mp-t" type="range" min="2025" max="2030" step="0.01" value="2026.9" aria-label="Epoch" style="flex:1;padding:0;border:0;background:none"><button id="mp-now" style="flex:0 0 auto;padding:0 14px">NOW</button></div>
+<canvas id="mp-c" width="900" height="450" style="width:100%;height:auto;margin-top:8px;border-radius:8px;display:block"></canvas>
+<div id="mp-i" style="margin-top:6px;line-height:1.5">—</div></details>
+<details class="card" id="d-aud"><summary>SELF-TEST · NOAA TABLES</summary><div id="aud" style="margin-top:6px;line-height:1.6">—</div></details>
 <details class="card" id="d-pos"><summary>MANUAL POSITION</summary><label><input id="mlat" placeholder="Latitude"> <input id="mlon" placeholder="Longitude"> <button id="mset" style="flex:none;padding:7px 12px">Set</button></label></details>
 <section class="card" id="status">—</section>
 <div id="ar" hidden>
@@ -9200,6 +9221,9 @@ const COF=`2025.0
 133 132 -0.0092 0.0095
 133 133 0.01 -0.0005`;
 const TV=[[2025.0,0.0,80.0,0.0,6517.4,144.8,54701.3,1.27],[2025.0,0.0,0.0,120.0,39643.1,-100.3,-10580.7,-0.14],[2025.0,0.0,-80.0,240.0,6136.3,15740.2,-52096.7,68.7],[2025.0,100.0,80.0,0.0,6218.6,81.8,52567.3,0.75],[2025.0,100.0,0.0,120.0,37679.1,-98.7,-10148.9,-0.15],[2025.0,100.0,-80.0,240.0,5916.0,14762.5,-49580.3,68.16],[2027.5,0.0,80.0,0.0,6494.8,293.5,54779.0,2.59],[2027.5,0.0,0.0,120.0,39667.0,-159.1,-10383.9,-0.23],[2027.5,0.0,-80.0,240.0,6218.5,15719.7,-51860.8,68.42],[2027.5,100.0,80.0,0.0,6197.8,223.2,52638.8,2.06],[2027.5,100.0,0.0,120.0,37702.1,-152.0,-9968.1,-0.23],[2027.5,100.0,-80.0,240.0,5991.6,14743.3,-49359.7,67.88]];
+/* NOAA/BGS technical report 2025, Table 7 (WMMHR2025 test values) parsed from the PDF: [yr,h_km,lat,lon,X,Y,Z,H,F,I,D,GV|null]; SV7: Xdot,Ydot,Zdot,Hdot,Fdot,Idot,Ddot */
+const TV7=[[2025.0,0.0,80.0,0.0,6517.4,144.8,54701.3,6519.0,55088.3,83.2,1.27,1.27],[2025.0,0.0,0.0,120.0,39643.1,-100.3,-10580.7,39643.2,41030.9,-14.94,-0.14,null],[2025.0,0.0,-80.0,240.0,6136.3,15740.2,-52096.7,16894.0,54767.4,-72.03,68.7,-51.3],[2025.0,100.0,80.0,0.0,6218.6,81.8,52567.3,6219.1,52933.9,83.25,0.75,0.75],[2025.0,100.0,0.0,120.0,37679.1,-98.7,-10148.9,37679.3,39022.1,-15.07,-0.15,null],[2025.0,100.0,-80.0,240.0,5916.0,14762.5,-49580.3,15903.8,52068.5,-72.22,68.16,-51.84],[2027.5,0.0,80.0,0.0,6494.8,293.5,54779.0,6501.5,55163.4,83.23,2.59,2.59],[2027.5,0.0,0.0,120.0,39667.0,-159.1,-10383.9,39667.3,41003.9,-14.67,-0.23,null],[2027.5,0.0,-80.0,240.0,6218.5,15719.7,-51860.8,16905.0,54546.5,-71.95,68.42,-51.58],[2027.5,100.0,80.0,0.0,6197.8,223.2,52638.8,6201.8,53002.9,83.28,2.06,2.06],[2027.5,100.0,0.0,120.0,37702.1,-152.0,-9968.1,37702.4,38997.9,-14.81,-0.23,null],[2027.5,100.0,-80.0,240.0,5991.6,14743.3,-49359.7,15914.3,51861.8,-72.13,67.88,-52.12]];
+const SV7=[[-9.0,59.5,31.1,-7.7,29.9,0.01,0.52],[9.6,-23.5,78.7,9.6,-11.0,0.11,-0.03],[32.9,-8.2,94.4,4.3,-88.4,0.03,-0.11],[-8.3,56.6,28.6,-7.6,27.5,0.01,0.52],[9.2,-21.3,72.3,9.2,-9.9,0.11,-0.03],[30.2,-7.7,88.2,4.1,-82.8,0.03,-0.11],[-9.0,59.5,31.1,-6.3,30.1,0.01,0.53],[9.6,-23.5,78.7,9.7,-10.6,0.11,-0.03],[32.9,-8.2,94.4,4.5,-88.3,0.04,-0.11],[-8.3,56.6,28.6,-6.3,27.7,0.01,0.52],[9.2,-21.3,72.3,9.3,-9.5,0.11,-0.03],[30.2,-7.7,88.2,4.3,-82.7,0.03,-0.11]];
 /* ===== WMMHR2025 (spherical harmonic, derajat/orde 133) ===== */
 const WMM=(()=>{const L=COF.trim().split('\n');const epoch=parseFloat(L[0]);const N=133,T=(N+1)*(N+2)/2;
 const G=new Float64Array(T),H=new Float64Array(T),GD=new Float64Array(T),HD=new Float64Array(T);
@@ -9207,12 +9231,12 @@ for(let i=1;i<L.length;i++){const p=L[i].split(' '),k=p[0]*(+p[0]+1)/2+ +p[1];G[
 const A=6371.2,a=6378.137,f=1/298.257223563,e2=f*(2-f),R=Math.PI/180;
 const P=new Float64Array(T),dP=new Float64Array(T),cm=new Float64Array(N+1),sm=new Float64Array(N+1),q=new Float64Array(N+1);
 const ix=(n,m)=>n*(n+1)/2+m;
-function field(lat,lon,hKm,yr){
+function field(lat,lon,hKm,yr,NM){NM=NM||N;lat=Math.max(-90+1e-7,Math.min(90-1e-7,lat)); // v3.6: |lat| clamped 1e-7 deg from the pole (Report 1.4)
 const sp=Math.sin(lat*R),cp=Math.cos(lat*R),Rc=a/Math.sqrt(1-e2*sp*sp);
-const p=(Rc+hKm)*cp,z=(Rc*(1-e2)+hKm)*sp,r=Math.hypot(p,z),gl=Math.asin(z/r);
-const c=Math.sin(gl),s=Math.cos(gl),lam=lon*R,dt=yr-epoch;
+const p=(Rc+hKm)*cp,z=(Rc*(1-e2)+hKm)*sp,r=Math.hypot(p,z),gl=Math.atan2(z,p);
+const c=z/r,s=p/r,lam=lon*R,dt=yr-epoch;
 P[0]=1;dP[0]=0;
-for(let n=1;n<=N;n++){
+for(let n=1;n<=NM;n++){
  const k=ix(n,n),j=ix(n-1,n-1),w=n==1?1:Math.sqrt((2*n-1)/(2*n));
  P[k]=w*s*P[j];dP[k]=w*(s*dP[j]+c*P[j]);
  for(let m=0;m<n;m++){const k1=ix(n,m),a1=ix(n-1,m),d=Math.sqrt(n*n-m*m);
@@ -9222,17 +9246,34 @@ for(let n=1;n<=N;n++){
 for(let m=0;m<=N;m++){cm[m]=Math.cos(m*lam);sm[m]=Math.sin(m*lam)}
 const ar=A/r;q[0]=ar*ar;for(let n=1;n<=N;n++)q[n]=q[n-1]*ar;
 let Br=0,Bt=0,Bp=0;
-for(let n=1;n<=N;n++){const qn=q[n];
+for(let n=1;n<=NM;n++){const qn=q[n];
  for(let m=0;m<=n;m++){const k=ix(n,m),g=G[k]+dt*GD[k],h=H[k]+dt*HD[k];if(!g&&!h)continue;
   const u=g*cm[m]+h*sm[m];Br+=qn*(n+1)*u*P[k];Bt-=qn*u*dP[k];Bp+=qn*m*(g*sm[m]-h*cm[m])*P[k]}}
 Bp=s>1e-10?Bp/s:0;
 const psi=lat*R-gl,X=-Bt*Math.cos(psi)-Br*Math.sin(psi),Y=Bp,Z=Bt*Math.sin(psi)-Br*Math.cos(psi);
 const Hh=Math.hypot(X,Y);return{X,Y,Z,H:Hh,F:Math.hypot(Hh,Z),D:Math.atan2(Y,X)/R,I:Math.atan2(Z,Hh)/R}}
-return{field,epoch}})();
+// Secular variation of the elements (Report 1.2): X,Y,Z are exactly linear in t, so one-year differences are exact; H,F,I,D rates follow from them analytically.
+function sv(lat,lon,hKm,yr){const p0=field(lat,lon,hKm,yr),p1=field(lat,lon,hKm,yr+1),Xd=p1.X-p0.X,Yd=p1.Y-p0.Y,Zd=p1.Z-p0.Z,
+ Hd=(p0.X*Xd+p0.Y*Yd)/p0.H,Fd=(p0.X*Xd+p0.Y*Yd+p0.Z*Zd)/p0.F,Dd=(p0.X*Yd-p0.Y*Xd)/(p0.H*p0.H)/R,Id=(p0.H*Zd-p0.Z*Hd)/(p0.F*p0.F)/R;
+ return{Xd,Yd,Zd,Hd,Fd,Id,Dd}}
+function coef(n,m,yr){const k=ix(n,m),dt=yr-epoch;return[G[k]+dt*GD[k],H[k]+dt*HD[k]]}
+return{field,sv,coef,epoch}})();
 function decYear(d){const y=d.getUTCFullYear(),a=Date.UTC(y,0,1),b=Date.UTC(y+1,0,1);return y+(d-a)/(b-a)}
-function selfTest(){let bad=0;for(const t of TV){const o=WMM.field(t[2],t[3],t[1],t[0]);
-if(Math.abs(o.X-t[4])>.3||Math.abs(o.Y-t[5])>.3||Math.abs(o.Z-t[6])>.3||Math.abs(o.D-t[7])>.02)bad++}
-return{bad,n:TV.length}}
+function selfTest(){const G=[],wr=a=>((a+540)%360)-180,
+ grp=(name,tol,unit)=>{const g={name,tol,unit,n:0,bad:0,max:0};G.push(g);return g},
+ chk=(g,v,ref)=>{const d=Math.abs(v-ref);g.n++;if(d>g.max)g.max=d;if(!(d<=g.tol))g.bad++};
+ // tolerances: half a unit of the last printed digit of the report tables (0.05 nT, 0.005 deg) plus margin; Report 1.10 allows 0.1 nT and 0.1 nT/yr
+ const gX=grp('Table 7 · X Y Z H F',0.06,'nT'),gA=grp('Table 7 · I D',0.006,'°'),gG=grp('Table 7 · GV (UPS)',0.006,'°'),
+  gS=grp('Table 7 · SV X Y Z H F',0.06,'nT/yr'),gSA=grp('Table 7 · SV I D',0.006,'°/yr'),gH=grp('Table 3c · 15 digits',1e-5,'nT, °'),gP=grp('§1.4 · geographic poles',0.06,'nT');
+ for(let i=0;i<TV7.length;i++){const t=TV7[i],f=WMM.field(t[2],t[3],t[1],t[0]);
+  chk(gX,f.X,t[4]);chk(gX,f.Y,t[5]);chk(gX,f.Z,t[6]);chk(gX,f.H,t[7]);chk(gX,f.F,t[8]);chk(gA,f.I,t[9]);chk(gA,f.D,t[10]);
+  if(t[11]!=null)chk(gG,wr(f.D-(t[2]>0?t[3]:-t[3])),t[11]);
+  const v=WMM.sv(t[2],t[3],t[1],t[0]),r=SV7[i];chk(gS,v.Xd,r[0]);chk(gS,v.Yd,r[1]);chk(gS,v.Zd,r[2]);chk(gS,v.Hd,r[3]);chk(gS,v.Fd,r[4]);chk(gSA,v.Id,r[5]);chk(gSA,v.Dd,r[6])}
+ const RD=180/Math.PI,o=WMM.field(-80,240,100,2027.5); // Table 3c, WMMHR2025, 2027.5, 100 km, 80S 240E
+ chk(gH,o.X,5991.6475876618);chk(gH,o.Y,14743.2873676966);chk(gH,o.Z,-49359.6673242538);chk(gH,o.F,51861.7500821388);chk(gH,o.H,15914.2817375217);chk(gH,o.D,1.1847863334*RD);chk(gH,o.I,-1.2589045281*RD);
+ const h0=6371.2-6378.137*(1-1/298.257223563),pn=WMM.field(90,0,h0,2025),ps=WMM.field(-90,0,h0,2025); // Report 1.4: r = 6371.2 km above each pole, lambda = 0
+ chk(gP,pn.X,1702.7);chk(gP,pn.Y,425.2);chk(gP,pn.Z,56441.4);chk(gP,ps.X,14243.1);chk(gP,ps.Y,-8718.6);chk(gP,ps.Z,-51359.1);
+ let n=0,bad=0;for(const g of G){n+=g.n;bad+=g.bad}return{bad,n,groups:G}}
 /* ===== Orientasi: quaternion, SLERP, heading tilt-compensated ===== */
 function qEuler(al,be,ga){const r=Math.PI/180,x=be*r/2,y=ga*r/2,z=al*r/2,cX=Math.cos(x),sX=Math.sin(x),cY=Math.cos(y),sY=Math.sin(y),cZ=Math.cos(z),sZ=Math.sin(z);
 return[sX*cY*cZ-cX*sY*sZ,cX*sY*cZ+sX*cY*sZ,cX*cY*sZ+sX*sY*cZ,cX*cY*cZ-sX*sY*sZ]}
@@ -9266,7 +9307,8 @@ function tape(hd){let s='';const lo=Math.floor((hd-7.8)*10),hi=Math.ceil((hd+7.8
   else if(k==5)s+=`<line class="t2" x1="${x}" x2="${x}" y1="0" y2="11"/>`;
   else s+=`<line class="t3" x1="${x}" x2="${x}" y1="0" y2="6"/>`}
  $('tg').innerHTML=s}
-const st=selfTest();$('status').dataset.t=st.bad?`<b class="bad">WMMHR2025 self-test FAILED (${st.bad}/${st.n})</b>`:`<b class="ok">WMMHR2025 self-test passed ${st.n}/${st.n}</b> against NOAA reference values`;
+const st=selfTest();$('status').dataset.t=st.bad?`<b class="bad">WMMHR2025 self-test FAILED (${st.bad}/${st.n})</b>`:`<b class="ok">WMMHR2025 self-test passed ${st.n}/${st.n}</b> against NOAA reference values (Tables 3c, 7, §1.4)`;
+{const fm=v=>v<1e-3?v.toExponential(1):v.toFixed(3);$('aud').innerHTML=st.groups.map(g=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${g.name} (${g.n})</span><span class="${g.bad?'bad':'ok'}">max ${fm(g.max)} ${g.unit}</span></div>`).join('')+'<div style="margin-top:4px">Source: NOAA/BGS technical report, WMM2025/WMMHR2025. Tolerance = half the last printed digit (0.05 nT, 0.005°) + margin; Table 3c to 1e-5.</div>'}
 try{$('trim').value=localStorage.getItem('trim')||0}catch(e){}
 const trim=()=>parseFloat($('trim').value)||0;
 $('trim').onchange=()=>{try{localStorage.setItem('trim',trim())}catch(e){}};
@@ -9274,7 +9316,8 @@ $('trim').onchange=()=>{try{localStorage.setItem('trim',trim())}catch(e){}};
 const DEG=Math.PI/180;
 const modeNm=()=>['TRUE','MAG','GRID'][modeI];
 const modeOff=()=>dec==null?0:modeI==0?dec:modeI==1?0:dec-(gc||0);
-function gridConv(lat,lon){if(Math.abs(lat)>84||lat<-80)return null;const z=Math.floor((lon+180)/6)%60+1,l0=(z-1)*6-180+3,dl=((lon-l0+540)%360)-180,
+function gridConv(lat,lon){if(lat>84)return{z:'UPS-N',g:((lon+540)%360)-180};if(lat<-80)return{z:'UPS-S',g:((-lon+540)%360)-180}; // UPS: convergence = +lon (north) / -lon (south), Report Table 3d
+ const z=Math.floor((lon+180)/6)%60+1,l0=(z-1)*6-180+3,dl=((lon-l0+540)%360)-180,
  b='CDEFGHJKLMNPQRSTUVWX'[Math.min(19,Math.floor((lat+80)/8))];return{z:z+b,g:Math.atan(Math.tan(dl*DEG)*Math.sin(lat*DEG))/DEG}}
 $('mode').onclick=()=>{modeI=(modeI+1)%3;$('mode').textContent=['TRUE NORTH','MAGNETIC NORTH','GRID NORTH'][modeI]};
 const hb=[];
@@ -9285,15 +9328,18 @@ async function loadKp(){try{const r=await fetch('https://services.swpc.noaa.gov/
  const v=parseFloat(l[1]);if(isFinite(v)){kp={kp:v,t:l[0],got:Date.now()};try{localStorage.setItem('kp',JSON.stringify(kp))}catch(e){}}}catch(e){}}
 loadKp();setInterval(loadKp,15*60e3);
 const kpOk=()=>kp&&isFinite(kp.kp)&&Date.now()-kp.got<6*3600e3;
-const gLvl=()=>kpOk()?Math.max(0,Math.min(5,Math.round(kp.kp)-4)):0;
+const gLvl=()=>{if(!kpOk())return 0;const k=kp.kp;return k>=8.9?5:Math.max(0,Math.min(4,Math.round(k)-4))}; // NOAA G scale: G4 includes Kp 9-, G5 is Kp 9o only
 function startMag(){try{if('Magnetometer' in window){const m=new Magnetometer({frequency:10});m.onreading=()=>{mv=[m.x,m.y,m.z];magF=Math.hypot(m.x,m.y,m.z)*1000;distCheck()};m.onerror=()=>{magF=null;mv=null;dLvl=null};m.start()}}catch(e){}}
 function alerts(){const a=[];
  if(loc&&(yr<2025||yr>=2030))a.push(['bad','Model outside its validity period (2025–2030): declination may be inaccurate.','OUT OF VALIDITY']);
  if(fl){if(fl.H<2000)a.push(['bad','BLACKOUT ZONE (H '+Math.round(fl.H)+' nT &lt; 2000): declination is invalid and the compass cannot be trusted.','BLACKOUT ZONE']);
   else if(fl.H<6000)a.push(['warn','CAUTION ZONE (H '+Math.round(fl.H)+' nT &lt; 6000): compass accuracy is degraded.','CAUTION ZONE'])}
  const g=gLvl();
- if(g>0){const ml=fl?Math.abs(Math.atan(Math.tan(fl.I*DEG)/2)/DEG):0,hi=ml>55;
-  a.push([g>=3&&hi?'bad':'warn','Geomagnetic storm G'+g+' (Kp '+kp.kp.toFixed(1)+')'+(g>=3?': in G4–G5 storms, declination deviations of 15–17° were recorded at high latitudes (NCEI/BGS, Dec 2025).':hi?': high geomagnetic latitude, expect larger declination deviations.':'.'),'STORM G'+g])}
+ if(g>0){const ml=fl?Math.abs(Math.atan(Math.tan(fl.I*DEG)/2)/DEG):0,hi=ml>55;let m='Geomagnetic storm G'+g+' (Kp '+kp.kp.toFixed(1)+')';
+  if(g>=5)m+=': extreme storm, use of the model is not advised at any altitude (Report Table 17).';
+  else if(g>=3)m+=': recorded declination deviations reached 15.1° (G5, Canada, May 2024) and 16.7° (G4, Greenland, Oct 2024) at high latitudes, an indicative worst case (NCEI/BGS, Dec 2025).'+(loc&&loc.lat>55?' Grid variation north exceeds the specification at G3 and above (Report Table 17).':'');
+  else m+=hi?': high geomagnetic latitude, expect larger declination deviations.':'.';
+  a.push([g>=5||(g>=3&&hi)?'bad':'warn',m,'STORM G'+g])}
  if(dLvl>=1)a.push([dLvl==2?'bad':'warn','Field inconsistent with WMMHR2025: |F| '+(dF>=0?'+':'−')+Math.abs(dF*100).toFixed(0)+'%, dip '+(dI>=0?'+':'−')+Math.abs(dI).toFixed(1)+'° vs model. Move away from metal/magnets; '+(fuseAct()?'heading is held by the gyro (magnetic correction paused).':'heading may be wrong.'),'FIELD ANOMALY']);
  if(!(dLvl>=1)&&iLvl>=1)a.push([iLvl==2?'bad':'warn','Magnetic heading disagrees with the gyro (σ '+(iStd==null?'—':iStd.toFixed(1))+'°, now '+Math.abs(innov).toFixed(1)+'°): possible magnetic disturbance. Heading is held by the gyro.','HEADING DISAGREES']);
  if(loc&&modeI==2&&gc==null)a.push(['warn','Grid north is unavailable at this latitude (polar): showing true north.','GRID N/A']);
@@ -9402,7 +9448,7 @@ if(q){mag=magHeading(q);let hd=mag+modeOff();hd=((hd+hcorr(mag))%360+360)%360;la
  $('hd').firstChild.nodeValue=hd.toFixed(1);$('dir').textContent=W[Math.round(hd/22.5)%16];
  $('dial').setAttribute('transform',`rotate(${(-hd).toFixed(2)})`);
  if(Math.abs(hd-lastTape)>.02){lastTape=hd;tape(hd)}
- $('ref').textContent=modeI==1?'Magnetic north':dec==null?'Magnetic only — waiting for position':modeI==0?'True north · magnetic + declination':(gc==null?'Grid unavailable here — showing true north':'Grid north (UTM '+gz+') · magnetic + declination − convergence')}}
+ $('ref').textContent=modeI==1?'Magnetic north':dec==null?'Magnetic only — waiting for position':modeI==0?'True north · magnetic + declination':(gc==null?'Grid unavailable here — showing true north':'Grid north ('+(String(gz).startsWith('UPS')?gz:'UTM '+gz)+') · magnetic + declination − convergence')}}
 if(t-lastUi>(arOn?1000:250)){lastUi=t;if(arOn)$('w-info').innerHTML=swInfo();else{
  $('m-mag').textContent=mag==null?'—':mag.toFixed(1)+'°';$('m-dec').textContent=dec==null?'—':sg(dec,2);
  $('m-inc').textContent=fl?fl.I.toFixed(1)+'°':'—';$('m-f').textContent=fl?Math.round(fl.F).toLocaleString('en-US')+' nT':'—';
@@ -9414,7 +9460,7 @@ if(t-lastUi>(arOn?1000:250)){lastUi=t;if(arOn)$('w-info').innerHTML=swInfo();els
  let s=`Sensor: <b style="color:var(--fg)">${src}${fuseAct()?' + RelativeOrientationSensor':''}</b>`+(q?` · ${useBack?'upright':'flat'} mode`:'')+'<br>'+$('status').dataset.t;
  if(loc&&yr>=2025&&yr<2030)s+='<br>Model valid for '+(2030-yr).toFixed(1)+' more years (until 2030.0)';if(!window.isSecureContext)s+='<br><b class="bad">Not a secure context — sensors/GPS may be blocked. Serve over HTTPS.</b>';
  if(loc&&(yr<2025||yr>=2030))s+='<br><b class="bad">Outside the WMMHR2025 validity period (2025–2030).</b>';
- $('status').innerHTML=s;$('fst').innerHTML=fusStat();$('lgi').textContent=logInfo();$('w-info').innerHTML=swInfo();renderAlerts();tgtUi()}}if(arOn)arDraw();else if(typeof radDraw==='function')radDraw(t)}
+ $('status').innerHTML=s;$('fst').innerHTML=fusStat();$('lgi').textContent=logInfo();$('w-info').innerHTML=swInfo();renderAlerts();tgtUi();poleUi();elemUi();saaUi();mapUi()}}if(arOn)arDraw();else if(typeof radDraw==='function')radDraw(t)}
 
 /* ===== v3.3: geodesic (WGS84 Vincenty inverse), coordinate parser ===== */
 const GEO={a:6378137,f:1/298.257223563,
@@ -9438,6 +9484,146 @@ sph(lat1,lon1,lat2,lon2){const D=Math.PI/180,R=6371008.8,p1=lat1*D,p2=lat2*D,dl=
  h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2,s=2*R*Math.asin(Math.min(1,Math.sqrt(h))),
  az1=Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl));
  return{s,az1:(az1/D+360)%360,az2:null,ok:false}}};
+/* ===== v3.6: magnetic poles (Report 1.6, Table 4) and distance to the Caution / Blackout zones (Report 1.8) ===== */
+const PL={k:null,n:{lat:85.7,lon:139},s:{lat:-64,lon:135},gm:null,zk:'',z:null};
+const wrap180=a=>((a+540)%360)-180,sdD=H=>Math.sqrt(.0625+Math.pow(5205/H,2)); // Eq. 44
+function dipPole(t,p){let lat=p.lat,lon=p.lon; // Newton iteration on X=Y=0 at h=0 with the degree-15 core field (as Report Table 4)
+ for(let it=0;it<40;it++){const e=1e-5,f0=WMM.field(lat,lon,0,t,15),fa=WMM.field(lat+e,lon,0,t,15),fo=WMM.field(lat,lon+e,0,t,15),
+  a=(fa.X-f0.X)/e,b=(fo.X-f0.X)/e,c=(fa.Y-f0.Y)/e,d=(fo.Y-f0.Y)/e,det=a*d-b*c;if(!det)break;
+  const dl=(-f0.X*d+f0.Y*b)/det,dn=(-a*f0.Y+c*f0.X)/det;lat=Math.max(-89.9,Math.min(89.9,lat+dl));lon+=dn;if(Math.hypot(dl,dn)<1e-9)break}
+ return{lat,lon:wrap180(lon)}}
+function polesCalc(){const t=decYear(new Date()),k=Math.floor(t*1000);if(PL.k===k)return;PL.k=k;
+ PL.n=dipPole(t,PL.n);PL.s=dipPole(t,PL.s);
+ const g10=WMM.coef(1,0,t)[0],c11=WMM.coef(1,1,t),B0=Math.hypot(g10,c11[0],c11[1]);
+ PL.gm={lat:Math.asin(-g10/B0)/DEG,lon:wrap180(Math.atan2(c11[1],c11[0])/DEG-180)};PL.zk='';
+ const spd=p=>{const a=dipPole(t-.5,p),b=dipPole(t+.5,p);return GEO.inv(a.lat,a.lon,b.lat,b.lon).s/1e3};PL.vn=spd(PL.n);PL.vs=spd(PL.s)}
+function gcPt(a,b,f){const D=DEG,v=p=>[Math.cos(p.lat*D)*Math.cos(p.lon*D),Math.cos(p.lat*D)*Math.sin(p.lon*D),Math.sin(p.lat*D)],A=v(a),B=v(b),
+ d=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])));if(d<1e-9)return a;const s=Math.sin(d),w1=Math.sin((1-f)*d)/s,w2=Math.sin(f*d)/s,
+ x=w1*A[0]+w2*B[0],y=w1*A[1]+w2*B[1],z=w1*A[2]+w2*B[2];return{lat:Math.atan2(z,Math.hypot(x,y))/D,lon:Math.atan2(y,x)/D}}
+function zoneCalc(lat,lon){const key=lat.toFixed(1)+','+lon.toFixed(1)+','+PL.k;if(PL.zk===key)return;PL.zk=key;
+ const t=decYear(new Date()),u={lat,lon},dn=GEO.inv(lat,lon,PL.n.lat,PL.n.lon).s/1e3,ds=GEO.inv(lat,lon,PL.s.lat,PL.s.lon).s/1e3,P=dn<=ds?PL.n:PL.s,dk=Math.min(dn,ds),
+ h0=WMM.field(lat,lon,0,t).H,res={pole:dn<=ds?'N':'S',dk,h0,far:dk>5000,c:null,b:null};PL.z=res;if(res.far)return;
+ const NS=48,Hf=f=>{const p=gcPt(u,P,f);return WMM.field(p.lat,p.lon,0,t).H},Hs=[];for(let i=0;i<=NS;i++)Hs.push(Hf(i/NS));
+ for(const [kk,thr] of [['c',6000],['b',2000]]){if(h0<thr){res[kk]=0;continue}
+  let i=1;while(i<=NS&&Hs[i]>=thr)i++;if(i>NS)continue;let lo=(i-1)/NS,hi=i/NS;for(let n=0;n<14;n++){const m=(lo+hi)/2;if(Hf(m)<thr)hi=m;else lo=m}res[kk]=hi*dk}}
+const sg_=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'°';
+function poleUi(){const d=$('d-pole');if(!d||!d.open)return;polesCalc();
+ const f1=p=>Math.abs(p.lat).toFixed(2)+'°'+(p.lat>=0?'N':'S')+' '+Math.abs(p.lon).toFixed(2)+'°'+(p.lon>=0?'E':'W'),km=v=>Math.round(v).toLocaleString('en-US')+' km';
+ $('pl-n').textContent=f1(PL.n);$('pl-s').textContent=f1(PL.s);$('pl-gn').textContent=f1(PL.gm);
+ let info='Dip poles: WMMHR2025 core field (N=15), Newton iteration on X=Y=0 (Report Table 4 method), epoch '+(PL.k/1000).toFixed(2)+'. Geomagnetic pole: centred dipole from g(1,0), g(1,1), h(1,1), geocentric latitude. Drift speed: N '+PL.vn.toFixed(0)+' km/yr, S '+PL.vs.toFixed(0)+' km/yr (Dec 2025 report, 2025–2026: 36 and 9).';
+ if(loc){const a=GEO.inv(loc.lat,loc.lon,PL.n.lat,PL.n.lon),b=GEO.inv(loc.lat,loc.lon,PL.s.lat,PL.s.lon),bs=r=>r.az1==null?'':' · '+r.az1.toFixed(0)+'°T';
+  $('pl-dn').textContent=km(a.s/1e3)+bs(a);$('pl-ds').textContent=km(b.s/1e3)+bs(b);
+  const f=1/298.257223563,e2=f*(2-f),pg=Math.atan((1-e2)*Math.tan(loc.lat*DEG)),G=PL.gm,
+  sn=Math.sin(pg)*Math.sin(G.lat*DEG)+Math.cos(pg)*Math.cos(G.lat*DEG)*Math.cos((loc.lon-G.lon)*DEG);$('pl-gl').textContent=sg_(Math.asin(Math.max(-1,Math.min(1,sn)))/DEG);
+  zoneCalc(loc.lat,loc.lon);const z=PL.z,fz=v=>z.far?'far (>5000 km)':v===0?'inside':v==null?'—':'≈ '+km(v);
+  $('pl-zc').textContent=fz(z.c);$('pl-zb').textContent=fz(z.b);
+  info+='<br>Zones: H &lt; 6000 nT (Caution) and H &lt; 2000 nT (Blackout) on the ellipsoid (Report 1.8, WMMHR H). Distance is along the great circle to the nearest dip pole ('+z.pole+'). Model error δD (Eq. 44): '+sdD(6000).toFixed(2)+'° at H = 6000, '+sdD(2000).toFixed(2)+'° at H = 2000 nT.'}
+ else{for(const i of['pl-dn','pl-ds','pl-zc','pl-zb','pl-gl'])$(i).textContent='—'}
+ $('pl-i').innerHTML=info}
+/* ===== v3.7: elements with secular variation and error model; South Atlantic Anomaly ===== */
+const ERR={X:135,Y:85,Z:134,H:130,F:134,I:.19}; // WMMHR2025 error model, Report Eqs. 30-32 and 40-42 (D: Eq. 44)
+const RM26=[131,116,.18,.36,.67,.67],RM30=[139,131,.22,.40,.77,.68],LIM=[200,280,1,1,1,1]; // Dec 2025 report Table 1: rows 6 (2026.0), 7 (2030.0 forecast), 1 (MIL-PRF-89500B); H,F,I,D,GVN,GVS
+function elemUi(){const d=$('d-elem');if(!d||!d.open)return;const el=$('el-t');
+ if(!fl||!loc){el.textContent='Waiting for position…';$('el-i').textContent='';return}
+ const s=WMM.sv(loc.lat,loc.lon,loc.alt,yr),sd=sdD(fl.H),gv=loc.lat>55?wrap180(fl.D-loc.lon):loc.lat<-55?wrap180(fl.D+loc.lon):null,
+ sn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1),am=v=>sn(v*60),
+ row=(a,b,c,e)=>'<span>'+a+'</span><span style="text-align:right">'+b+'</span><span style="text-align:right">'+c+'</span><span style="text-align:right">'+e+'</span>',
+ dd=sd>9.99?'>10':sd.toFixed(2),mn=x=>x.replace('-','−');
+ let h=row('','value','rate /yr','±1σ')+row('X',mn(fl.X.toFixed(1))+' nT',sn(s.Xd)+' nT','±'+ERR.X)+row('Y',mn(fl.Y.toFixed(1))+' nT',sn(s.Yd)+' nT','±'+ERR.Y)+row('Z',mn(fl.Z.toFixed(1))+' nT',sn(s.Zd)+' nT','±'+ERR.Z)
+  +row('H',mn(fl.H.toFixed(1))+' nT',sn(s.Hd)+' nT','±'+ERR.H)+row('F',mn(fl.F.toFixed(1))+' nT',sn(s.Fd)+' nT','±'+ERR.F)
+  +row('I',mn(fl.I.toFixed(2))+'°',am(s.Id)+'′','±'+ERR.I.toFixed(2)+'°')+row('D',sg(fl.D,2),am(s.Dd)+'′','±'+dd+'°');
+ if(gv!=null)h+=row(loc.lat>0?'GVN':'GVS',sg(gv,2),am(s.Dd)+'′','±'+dd+'°');
+ el.innerHTML=h;
+ const f=Math.max(0,Math.min(1,(yr-2026)/4)),r=RM26.map((v,i)=>v+(RM30[i]-v)*f),n=['H','F','I','D','GVN','GVS'],u=['nT','nT','°','°','°','°'];
+ $('el-i').innerHTML='Error model: WMMHR2025 Eqs. 30–32, 40–42 and 44 (declination grows as H falls; GV error = declination error). Global RMSE estimate at epoch '+yr.toFixed(2)+' (Dec 2025 report, Table 1, interpolated from 2026.0 to the 2030.0 forecast): '
+  +n.map((x,i)=>x+' '+(i<2?Math.round(r[i]):r[i].toFixed(2))+' '+u[i]).join(', ')+'. Specification limits: H 200 nT, F 280 nT, I, D, GV 1°.'}
+const SAAS={k:null,s:null,a:null,ds:null};
+function saaMin(h,t,p){let la=p.lat,lo=p.lon,F=WMM.field(la,lo,h,t).F; // compass (pattern) search for the minimum of |F|
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+ for(let st=4;st>=.004;st/=2){let imp=true,it=0;while(imp&&it++<60){imp=false;for(const v of dirs){const f=WMM.field(la+v[0]*st,lo+v[1]*st,h,t).F;if(f<F){F=f;la+=v[0]*st;lo+=v[1]*st;imp=true}}}}
+ return{lat:la,lon:((lo%360)+360)%360,F}}
+function saaCalc(){const t=decYear(new Date()),k=Math.floor(t*365.25);if(SAAS.k===k)return;SAAS.k=k;
+ SAAS.s=saaMin(0,t,{lat:-27,lon:301});SAAS.a=saaMin(500,t,{lat:-22,lon:300.5});SAAS.ds=WMM.sv(SAAS.s.lat,SAAS.s.lon,0,t).Fd}
+function saaUi(){const d=$('d-saa');if(!d||!d.open)return;saaCalc();const S=SAAS.s,A=SAAS.a,nf=v=>Math.round(v).toLocaleString('en-US')+' nT',
+ pf=p=>{const l=wrap180(p.lon);return Math.abs(p.lat).toFixed(1)+'°'+(p.lat>=0?'N':'S')+' '+Math.abs(l).toFixed(1)+'°'+(l>=0?'E':'W')};
+ $('sa-s').textContent=nf(S.F);$('sa-sp').textContent=pf(S);$('sa-a').textContent=nf(A.F);$('sa-ap').textContent=pf(A);
+ if(loc){const r=GEO.inv(loc.lat,loc.lon,S.lat,wrap180(S.lon));$('sa-d').textContent=Math.round(r.s/1e3).toLocaleString('en-US')+' km'+(r.az1==null?'':' · '+r.az1.toFixed(0)+'°T');
+  $('sa-f').textContent=fl?nf(fl.F)+' ('+(fl.F/S.F).toFixed(2)+'× min)':'—'}else{$('sa-d').textContent='—';$('sa-f').textContent='—'}
+ $('sa-i').innerHTML='Minimum of total intensity F found by pattern search on WMMHR2025 at epoch '+(SAAS.k/365.25).toFixed(2)+'. Rate of F at the surface minimum: '+(SAAS.ds>=0?'+':'−')+Math.abs(SAAS.ds).toFixed(0)+' nT/yr (Dec 2025 report: deepening ≈ 30 nT/yr at the surface, moving ≈ 20 km/yr westward). Report Table 4, WMMHR at 2026.0: 22,009 nT at 27.3°S 301.5°E (surface), 18,287 nT at 22.3°S 300.5°E (500 km); that table labels the longitudes °W, but they are east longitudes.'}
+/* ===== v3.8: offline magnetic charts (Report Section 4): contours of D, I, H, F, Z, Blackout/Caution shading, dip poles ===== */
+const MP={k:null,k2:null,base:null,init:false};
+const MPG=5,MPR=215,MPS=MPR/Math.tan(20*DEG); // grid step (px); polar views reach +-50 deg latitude (stereographic)
+const MPE={D:{n:'Declination D',u:'°',s:2,sp:5,w:180},I:{n:'Inclination I',u:'°',s:10,sp:10,w:100},H:{n:'Horizontal intensity H',u:' nT',s:5000,sp:5000,w:1e9},F:{n:'Total intensity F',u:' nT',s:5000,sp:5000,w:1e9},Z:{n:'Vertical intensity Z',u:' nT',s:10000,sp:10000,w:1e9}};
+const mpGeom=v=>v==='W'?{w:900,h:450}:{w:450,h:450};
+function mpInv(v,px,py){if(v==='W')return{lat:90-py/450*180,lon:px/900*360-180};
+ const dx=px-225,dy=py-225,rho=Math.hypot(dx,dy);if(rho>MPR)return null;const colat=2*Math.atan(rho/MPS)/DEG;
+ return v==='N'?{lat:90-colat,lon:Math.atan2(dx,dy)/DEG}:{lat:-90+colat,lon:Math.atan2(dx,-dy)/DEG}}
+function mpFwd(v,lat,lon){if(v==='W')return[(lon+180)/360*900,(90-lat)/180*450];
+ const colat=v==='N'?90-lat:90+lat;if(colat>40.5)return null;const rho=MPS*Math.tan(colat*DEG/2),l=lon*DEG;
+ return v==='N'?[225+rho*Math.sin(l),225+rho*Math.cos(l)]:[225+rho*Math.sin(l),225-rho*Math.cos(l)]}
+function mpNodes(v,t){const g=mpGeom(v),nx=Math.floor(g.w/MPG)+1,ny=Math.floor(g.h/MPG)+1,n={nx,ny,D:[],I:[],H:[],F:[],Z:[]};
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=mpInv(v,i*MPG,j*MPG),k=j*nx+i;
+  if(!p){n.D[k]=n.I[k]=n.H[k]=n.F[k]=n.Z[k]=null;continue}
+  const f=WMM.field(p.lat,p.lon,0,t,15);n.D[k]=f.D;n.I[k]=f.I;n.H[k]=f.H;n.F[k]=f.F;n.Z[k]=f.Z}
+ return n}
+function mpMsq(a,nx,ny,L,out,wmax){for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+ const A=a[j*nx+i],B=a[j*nx+i+1],C=a[(j+1)*nx+i+1],E=a[(j+1)*nx+i];if(A==null||B==null||C==null||E==null)continue;
+ const mx=Math.max(A,B,C,E),mn=Math.min(A,B,C,E);if(L<mn||L>mx||mx-mn>wmax)continue;
+ const idx=(A>L?8:0)|(B>L?4:0)|(C>L?2:0)|(E>L?1:0);if(idx===0||idx===15)continue;
+ const x0=i*MPG,y0=j*MPG,t=(p,q)=>(L-p)/(q-p),T=[x0+MPG*t(A,B),y0],R=[x0+MPG,y0+MPG*t(B,C)],Bt=[x0+MPG*t(E,C),y0+MPG],Lf=[x0,y0+MPG*t(A,E)],m=(A+B+C+E)/4>L;
+ switch(idx){case 1:case 14:out.push([Lf,Bt]);break;case 2:case 13:out.push([Bt,R]);break;case 3:case 12:out.push([Lf,R]);break;case 4:case 11:out.push([T,R]);break;
+  case 5:m?out.push([Lf,T],[Bt,R]):out.push([Lf,Bt],[T,R]);break;case 6:case 9:out.push([T,Bt]);break;case 7:case 8:out.push([Lf,T]);break;
+  case 10:m?out.push([T,R],[Lf,Bt]):out.push([Lf,T],[Bt,R]);break}}}
+function mpArr(N,el){return el==='D'?N.D.map((x,k)=>N.H[k]!=null&&N.H[k]<2000?null:x):N[el]} // declination is not contoured inside the Blackout Zone (Report 1.8)
+function mpBase(v,el,t,mk){const g=mpGeom(v),cv=mk?mk(g.w,g.h):document.createElement('canvas');cv.width=g.w;cv.height=g.h;const c=cv.getContext('2d'),t0=Date.now();
+ c.fillStyle='#0a1018';c.fillRect(0,0,g.w,g.h);
+ if(v!=='W'){c.save();c.beginPath();c.arc(225,225,MPR,0,7);c.clip()}
+ c.fillStyle='#101c2c';c.fillRect(0,0,g.w,g.h);
+ const N=mpNodes(v,t),E=MPE[el];
+ // Blackout (H < 2000 nT) and Caution (2000 <= H < 6000 nT) zones, refined to 2 px where the coarse grid is near them (Report 1.8)
+ for(let j=0;j<N.ny-1;j++)for(let i=0;i<N.nx-1;i++){const k=j*N.nx+i,h=[N.H[k],N.H[k+1],N.H[k+N.nx],N.H[k+N.nx+1]];if(h.includes(null)||Math.min(...h)>8000)continue;
+  for(let by=j*MPG;by<(j+1)*MPG;by+=2)for(let bx=i*MPG;bx<(i+1)*MPG;bx+=2){const bw=Math.min(2,(i+1)*MPG-bx),bh=Math.min(2,(j+1)*MPG-by),p=mpInv(v,bx+bw/2,by+bh/2);if(!p)continue;const H=WMM.field(p.lat,p.lon,0,t,15).H;
+   if(H<2000){c.fillStyle='rgba(255,70,60,.55)';c.fillRect(bx,by,bw,bh)}else if(H<6000){c.fillStyle='rgba(240,180,50,.32)';c.fillRect(bx,by,bw,bh)}}}
+ // graticule
+ c.strokeStyle='rgba(180,200,230,.22)';c.lineWidth=1;c.fillStyle='rgba(200,215,235,.7)';c.font='11px sans-serif';c.beginPath();
+ if(v==='W'){for(let la=-60;la<=60;la+=30){const y=(90-la)/180*450;c.moveTo(0,y);c.lineTo(900,y)}for(let lo=-150;lo<=150;lo+=30){const x=(lo+180)/360*900;c.moveTo(x,0);c.lineTo(x,450)}c.stroke();
+  for(let la=-60;la<=60;la+=30)c.fillText(la+'°',3,(90-la)/180*450-2);for(let lo=-150;lo<=150;lo+=60)c.fillText(lo+'°',(lo+180)/360*900+2,446)}
+ else{for(let cl=10;cl<=30;cl+=10){c.moveTo(225+MPS*Math.tan(cl*DEG/2),225);c.arc(225,225,MPS*Math.tan(cl*DEG/2),0,7)}
+  for(let lo=0;lo<360;lo+=30){const a=mpFwd(v,v==='N'?50:-50,lo),b=mpFwd(v,v==='N'?89.9:-89.9,lo);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke();
+  for(let lo=0;lo<360;lo+=30){const p=mpFwd(v,v==='N'?52:-52,lo);c.fillText((lo>180?lo-360:lo)+'°',p[0]-8,p[1]+4)}}
+ // contours by marching squares on the node grid
+ const arr=mpArr(N,el);let mn=1e18,mx=-1e18;for(const x of arr)if(x!=null){if(x<mn)mn=x;if(x>mx)mx=x}
+ const step=v==='W'?E.s:E.sp,lv=[];for(let L=Math.ceil(mn/step)*step;L<=mx;L+=step)if(!(el==='D'&&v==='W'&&Math.abs(L)>20&&L%10!==0))lv.push(L);if(el==='H')lv.push(2000,6000);
+ const lab=[];let nseg=0;
+ for(const L of lv){const seg=[];mpMsq(arr,N.nx,N.ny,L,seg,E.w);if(!seg.length)continue;nseg+=seg.length;
+  const zero=Math.abs(L)<1e-9&&(el==='D'||el==='I'),sg2=el==='D'||el==='I';
+  c.strokeStyle=zero?'#ffffff':sg2?(L>0?'#f08a78':'#74b0f0'):(el==='H'&&(L===2000||L===6000)?'#ffffff':'#e8c060');c.lineWidth=zero?2.2:1.2;c.beginPath();
+  for(const q of seg){c.moveTo(q[0][0],q[0][1]);c.lineTo(q[1][0],q[1][1])}c.stroke();
+  const txt=(el==='D'||el==='I')?String(L):String(L/1000)+'k';
+  for(let q=Math.floor(seg.length/2);q<seg.length;q+=Math.max(1,Math.floor(seg.length/3))){const m=[(seg[q][0][0]+seg[q][1][0])/2,(seg[q][0][1]+seg[q][1][1])/2];
+   if(lab.every(o=>Math.hypot(o.x-m[0],o.y-m[1])>60))lab.push({x:m[0],y:m[1],t:txt})}}
+ c.font='bold 11px sans-serif';c.lineWidth=3;c.strokeStyle='rgba(8,14,24,.85)';c.fillStyle='#fff';for(const o of lab){c.strokeText(o.t,o.x-8,o.y+4);c.fillText(o.t,o.x-8,o.y+4)}
+ if(v!=='W')c.restore();
+ cv.mp={dp:{n:dipPole(t,PL.n),s:dipPole(t,PL.s)},nseg,levels:lv.length,ms:Date.now()-t0,step};
+ return cv}
+function mapUi(){const d=$('d-map');if(!d||!d.open)return;
+ if(!MP.init){MP.init=true;const set=()=>{$('mp-t').value=Math.max(2025,Math.min(2030,decYear(new Date()))).toFixed(2)};set();$('mp-now').onclick=()=>{set();MP.k=null};
+  for(const i of['mp-el','mp-vw','mp-t'])$(i).addEventListener(i==='mp-t'?'input':'change',()=>{MP.k=null})}
+ const cv=$('mp-c'),el=$('mp-el').value,v=$('mp-vw').value,t=parseFloat($('mp-t').value);if(!isFinite(t))return;
+ $('mp-ep').textContent=t.toFixed(2);
+ const k=el+'|'+v+'|'+t.toFixed(2),k2=k+'|'+(loc?loc.lat.toFixed(2)+','+loc.lon.toFixed(2):'');
+ if(MP.k!==k){MP.k=k;MP.k2=null;polesCalc();MP.base=mpBase(v,el,t)}
+ if(MP.k2===k2)return;MP.k2=k2;
+ const g=mpGeom(v);if(cv.width!==g.w||cv.height!==g.h){cv.width=g.w;cv.height=g.h}
+ const c=cv.getContext('2d'),B=MP.base,E=MPE[el];c.drawImage(B,0,0);
+ const star=(p,col)=>{const q=mpFwd(v,p.lat,p.lon);if(!q)return;c.strokeStyle='#000';c.lineWidth=3;c.fillStyle=col;c.font='bold 20px sans-serif';c.strokeText('★',q[0]-9,q[1]+7);c.fillText('★',q[0]-9,q[1]+7)};
+ star(B.mp.dp.n,'#ffd84a');star(B.mp.dp.s,'#ffd84a');
+ if(loc){const q=mpFwd(v,loc.lat,loc.lon);if(q){c.strokeStyle='#00e5ff';c.lineWidth=2;c.beginPath();c.arc(q[0],q[1],7,0,7);c.moveTo(q[0]-12,q[1]);c.lineTo(q[0]+12,q[1]);c.moveTo(q[0],q[1]-12);c.lineTo(q[0],q[1]+12);c.stroke()}}
+ c.font='bold 13px sans-serif';c.fillStyle='rgba(8,14,24,.8)';c.fillRect(0,0,g.w===900?430:330,22);c.fillStyle='#fff';c.fillText(E.n+' ['+E.u.trim()+'] · epoch '+t.toFixed(2)+' · h = 0',6,16);
+ c.font='11px sans-serif';const lg=[['rgba(255,70,60,.8)','Blackout H<2000'],['rgba(240,180,50,.7)','Caution H<6000']];let x=6;
+ for(const l of lg){c.fillStyle=l[0];c.fillRect(x,g.h-17,10,10);c.fillStyle='#fff';c.fillText(l[1],x+14,g.h-8);x+=112}
+ c.fillStyle='#ffd84a';c.fillText('★ dip pole',x,g.h-8);if(loc){c.fillStyle='#00e5ff';c.fillText('⊕ you',x+70,g.h-8)}
+ $('mp-i').innerHTML='WMMHR2025 core field (N=15), ellipsoid surface, contour interval '+B.mp.step+E.u+(el==='D'&&v==='W'?' (10° beyond ±20°)':'')+(el==='H'?' plus the 2000 and 6000 nT zone edges':'')+'; marching squares on a '+MPG+' px grid ('+B.mp.levels+' levels, '+B.mp.nseg+' segments, '+B.mp.ms+' ms). Charts follow Report Section 4. No coastline layer is bundled, to keep the offline file small. Dip poles at epoch '+t.toFixed(2)+'.'}
 function parseDeg(str){str=String(str).trim();if(!str)return NaN;let sg=1;if(/[SWsw]\s*$|^\s*[SWsw]/.test(str))sg=-1;
  const n=str.replace(/−/g,'-').match(/-?\d+(?:[.,]\d+)?/g);if(!n)return NaN;
  const v=n.map(x=>parseFloat(x.replace(',','.')));if(n[0].startsWith('-'))sg=-1;if(v.length>3||(v[1]!=null&&(v[1]<0||v[1]>=60))||(v[2]!=null&&(v[2]<0||v[2]>=60)))return NaN;

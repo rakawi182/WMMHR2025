@@ -8,7 +8,26 @@ High-precision **true-north compass** and **AR level** for the browser, powered 
 - Dial with 0.5° ticks and a 0.1° fine-scale heading tape
 - **AR Level** tab: live camera, target box, artificial horizon, pitch ladder (1° ticks), roll and pitch gauges (0.5° ticks), Sun and custom-target markers
 - Heading trim, roll/pitch zeroing and one-tap heading calibration against the Sun
-- Built-in self-test against the official NOAA WMMHR2025 test values (12/12)
+- Built-in self-test against the NOAA/BGS technical-report tables (189 checks: Table 7 elements, SV and GV, Table 3c to 15 digits, §1.4 pole values); per-group residuals in the SELF-TEST card
+
+## New in v3.8 — offline magnetic charts
+- **MAGNETIC CHARTS · OFFLINE card (Report Section 4):** contours of D, I, H, F and Z computed on the device from the embedded coefficients (WMMHR2025 core field N=15, ellipsoid surface, marching squares on a 2° grid). World, north-polar and south-polar (stereographic, ±50°) views, an epoch slider for 2025.0–2030.0, Blackout (H < 2000 nT) and Caution (H < 6000 nT) shading, the dip poles at the chosen epoch, and your position.
+- Declination is not contoured inside the Blackout Zone, where it is invalid (Report §1.8). On the world chart, D is contoured every 2° within ±20° and every 10° beyond.
+- Accuracy: sampled contour points (3,132 for D, 130–271 for I, H, F) lie within 0.01 contour intervals at the median; the 99th percentile is 0.4 intervals for D (near the Caution Zone edges) and below 0.01 for I, H and F.
+- No coastline layer is bundled, to keep the offline file small.
+
+## New in v3.7 — December 2025 State of the Geomagnetic Field integration
+- **Kp → G scale fix:** follows the NOAA scale (G3 = Kp 7−…7+, G4 = 8−…9−, G5 = Kp 9 only). The previous rounding promoted Kp 9− to G5.
+- **Storm alert** quotes the report: indicative worst-case declination deviations of 15.1° (G5, Canada, May 2024) and 16.7° (G4, Greenland, Oct 2024); at G5 the model is not advised at any altitude, and grid variation north exceeds the specification from G3 (Report Table 17).
+- **UPS grid north** poleward of 84°N / 80°S (convergence = +longitude north, −longitude south, as in Report Table 3d), so GRID mode no longer falls back to true north there.
+- **FIELD ELEMENTS · UNCERTAINTY card:** X, Y, Z, H, F, I, D (and GVN/GVS poleward of 55°) with exact secular variation and the WMMHR2025 error model (Eqs. 30–32, 40–42, 44), plus the global RMSE estimate at the current epoch (Dec 2025 report, Table 1) against the specification limits.
+- **SOUTH ATLANTIC ANOMALY card:** minimum of F at the surface and at 500 km, its position, distance and bearing from you, and F here relative to the minimum. The search reproduces the report's Table 4 for WMMHR2025 (22,009 nT at 27.3°S 301.5°E and 18,287 nT at 22.3°S 300.5°E at 2026.0).
+- **Pole drift speed** (N and S) in the poles card (report: 36 and 9 km/yr for 2025–2026).
+
+## New in v3.6 — report-conformance update
+- **Pole fix (Report §1.4):** the field is now correct at the geographic poles (previously Y collapsed to 0 within ~1e-6° of ±90°). Geometry uses `atan2`, and latitude is clamped 1e-7° from the pole; results elsewhere are unchanged. Verified against the report's pole values (N: 1702.7 / 425.2 / 56441.4 nT, S: 14243.1 / −8718.6 / −51359.1 nT).
+- **Self-test v2:** 189 checks with half-last-digit tolerances (0.05 nT, 0.005°) instead of 0.3 nT / 0.02°; analytic secular variation (`WMM.sv`) is tested against Table 7; Table 3c is reproduced to ~3e-9.
+- **MAGNETIC POLES · BLACKOUT ZONE card:** north/south dip poles (Newton iteration on X = Y = 0, degree-15 core field, reproduces Table 4: 85.77°N 139.38°E and 63.86°S 135.07°E at 2025.0), geomagnetic pole and geomagnetic latitude, distance and true bearing to each dip pole, and distance to the Caution (H < 6000 nT) and Blackout (H < 2000 nT) zone edges along the great circle to the nearest dip pole (≈, computed only while the card is open).
 
 ## New in v3.5 — UI refresh
 - Compass tab: Calibration, Session log, Target and Manual position are now collapsible cards (open/closed state remembered). Readout, dial, tape and status stay visible.
