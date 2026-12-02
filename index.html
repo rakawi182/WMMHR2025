@@ -105,6 +105,7 @@ details.card[open]{padding-bottom:12px}details.card label+label{margin-top:8px}
 <div class="m"><small>Magnetic heading</small><b id="m-mag">—</b></div><div class="m"><small>Declination</small><b id="m-dec">—</b></div>
 <div class="m"><small>Inclination</small><b id="m-inc">—</b></div><div class="m"><small>Total field</small><b id="m-f">—</b></div>
 <div class="m"><small>Position</small><b id="m-pos">—</b></div><div class="m"><small>GPS accuracy</small><b id="m-acc">—</b></div><div class="m"><small>Model error (D)</small><b id="m-sig">—</b></div><div class="m"><small>Heading stability</small><b id="m-stab">—</b></div><div class="m"><small>Decl. change</small><b id="m-sv">—</b></div><div class="m"><small>UTM zone</small><b id="m-utm">—</b></div><div class="m"><small>Grid convergence</small><b id="m-gc">—</b></div><div class="m"><small>Grid variation</small><b id="m-gv">—</b></div>
+<div id="gps-h" hidden style="margin-top:8px;font-size:13px;line-height:1.45;color:var(--mut)"></div>
 </section>
 <details class="card" id="d-cal"><summary>CALIBRATION</summary><label>Heading trim (°) <input id="trim" type="number" step="0.1" value="0"></label>
 <div style="margin-top:4px">Offset applied to the displayed heading. Use it to remove residual sensor error by aiming at a target of known true bearing.</div>
@@ -9437,8 +9438,19 @@ else{window.addEventListener('deviceorientation',ev=>{if(ev.absolute)hdl(ev)},tr
 if('AbsoluteOrientationSensor' in window){try{const s=new AbsoluteOrientationSensor({frequency:60,referenceFrame:'device'});
 s.onreading=()=>onAbs(Array.from(s.quaternion),performance.now());s.onerror=()=>{src='fallback';fb()};s.start();src='AbsoluteOrientationSensor';return}catch(e){}}
 fb()}
+const GPS={st:'idle',t0:0,tFix:0,n:0};
+function gpsTxt(now){const w=Math.round((now-GPS.t0)/1000);
+ if(GPS.st==='denied')return'denied';if(GPS.st==='nogeo')return'no GPS API';if(GPS.st==='unavail')return'unavailable';
+ if(GPS.st==='wait')return'searching '+w+' s';
+ if(GPS.st==='ok'){const age=Math.round((now-GPS.tFix)/1000);return(age>10?'old '+age+' s · ':'')+(pos&&pos.acc>100?'coarse ':'')+'±'+Math.round(pos.acc)+' m'}return'—'}
+function gpsHint(now){const w=(now-GPS.t0)/1000;
+ if(GPS.st==='denied')return'Location permission denied: allow it in the browser/site settings, or enter a manual position.';
+ if(GPS.st==='nogeo')return'This browser has no geolocation (needs HTTPS). Use manual position.';
+ if(GPS.st==='unavail')return'GPS unavailable: turn on Location (High accuracy) in the phone settings, or use manual position.';
+ if(GPS.st==='wait')return w<20?'Searching for GPS…':w<90?'Still searching for GPS (offline cold start can take 1-3 min; go outdoors, open sky).':'No GPS fix after '+Math.round(w)+' s: check Location is on (High accuracy) and you are outdoors, or use manual position.';
+ return''}
 $('go').onclick=()=>{if(run)return;run=true;$('go').textContent='RUNNING';startOri();startMag();
-if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,alt:(p.coords.altitude||0)/1000,acc:p.coords.accuracy,altM:p.coords.altitude}},()=>{},{enableHighAccuracy:true,maximumAge:5000})};
+if(navigator.geolocation){GPS.st='wait';GPS.t0=performance.now();navigator.geolocation.watchPosition(p=>{GPS.st='ok';GPS.tFix=performance.now();GPS.n++;pos={lat:p.coords.latitude,lon:p.coords.longitude,alt:(p.coords.altitude||0)/1000,acc:p.coords.accuracy,altM:p.coords.altitude}},e=>{if(e&&e.code===1)GPS.st='denied';else if(e&&e.code===2){if(GPS.st!=='ok')GPS.st='unavail'}else if(GPS.st==='idle')GPS.st='wait'},{enableHighAccuracy:true,maximumAge:5000})}else GPS.st='nogeo'};
 const W=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const sg=(v,d)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d)+'°';
 let mag=null,dec=null,fl=null,loc=null,yr=0;
@@ -9454,7 +9466,7 @@ if(t-lastUi>(arOn?1000:250)){lastUi=t;if(arOn)$('w-info').innerHTML=swInfo();els
  $('m-mag').textContent=mag==null?'—':mag.toFixed(1)+'°';$('m-dec').textContent=dec==null?'—':sg(dec,2);
  $('m-inc').textContent=fl?fl.I.toFixed(1)+'°':'—';$('m-f').textContent=fl?Math.round(fl.F).toLocaleString('en-US')+' nT':'—';
  $('m-pos').textContent=loc?loc.lat.toFixed(4)+', '+loc.lon.toFixed(4):'—';
- $('m-acc').textContent=pos?'±'+Math.round(pos.acc)+' m':man?'manual':'—';
+ $('m-acc').textContent=pos?gpsTxt(performance.now()):man?'manual'+(GPS.st==='wait'||GPS.st==='denied'||GPS.st==='unavail'?' · GPS '+gpsTxt(performance.now()):''):gpsTxt(performance.now());{const gh=$('gps-h'),h=(pos&&GPS.st==='ok'&&performance.now()-GPS.tFix<10000)?'':gpsHint(performance.now());gh.hidden=!h;if(h&&gh.textContent!==h)gh.textContent=h}
  $('m-sig').textContent=sig==null?'—':'±'+(sig>9.99?'>10':sig.toFixed(2))+'°';$('m-stab').textContent=stab==null?'—':'±'+stab.toFixed(2)+'°';
  $('m-sv').textContent=loc&&dDdt!=null?(dDdt>=0?'+':'−')+Math.abs(dDdt).toFixed(1)+'′/yr':'—';$('m-utm').textContent=loc?gz:'—';
  $('m-gc').textContent=loc&&gc!=null?sg(gc,2):'—';$('m-gv').textContent=loc&&dec!=null&&gc!=null?sg(dec-gc,2):'—';
@@ -9668,7 +9680,7 @@ function tgtUi(){
  const has=!!tLL;$('tg-clr').disabled=$('tg-map').disabled=!has;
  let st;
  if(!has)st='No target set. Enter coordinates (decimal or DMS) or mark your current position.';
- else if(!loc)st='Waiting for your position (GPS or manual)…';
+ else if(!loc)st='Waiting for your position. '+(gpsHint(performance.now())||'GPS or manual.');
  else if(tgtD===0||tgtBt==null)st='You are at the target.';
  else st=(tgtG.ok?'WGS84 ellipsoid (Vincenty)':'<b class="bad">Near-antipodal: spherical approximation</b>');
  let sig=null;if(has&&loc&&pos&&tgtD>0)sig=Math.atan(pos.acc/tgtD)/DEG;
