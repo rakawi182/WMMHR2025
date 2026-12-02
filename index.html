@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WMMHR Compass"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{var t=localStorage.getItem("wmmhrTheme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--bg:#0b0d12;--s1:#12161e;--line:#222a36;--fg:#eef1f6;--mut:#7d8798;--gold:#c9a45c;--red:#d9534f;--ok:#5fb98a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -66,8 +67,31 @@ input:focus{border-color:var(--gold)}
 .gb{display:flex;gap:6px;margin-top:8px}.gb button{padding:7px 4px;font-size:10.5px;border-radius:9px}
 .gi{display:flex;gap:10px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;font-size:12px}
 .gi img{width:96px;height:128px;object-fit:cover;border-radius:8px;flex:none;background:#000}.gt{flex:1;min-width:0;line-height:1.5}
-</style></head><body>
-<header><div class="brand">WMMHR <i>COMPASS</i></div><div style="display:flex;gap:6px;align-items:center"><div class="chip" id="inst" hidden style="cursor:pointer;color:var(--gold);border-color:var(--gold)">INSTALL</div><div class="chip">WMMHR2025 · n=133</div></div></header>
+/* v3.5 UI: touch targets, focus ring, readable sizes, collapsible cards, themes */
+button{min-height:44px}.tabs button{min-height:40px}
+.chip{font-size:11.5px;padding:6px 11px}.m small{font-size:11px}.rd small{font-size:10.5px}
+#a-warn,.tgb button,.gb button{font-size:11.5px}.card,#sheet,#clino{font-size:13px}
+button:focus-visible,input:focus-visible,summary:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+details.card{padding:0 12px}
+details.card>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;color:var(--fg);font-weight:600;letter-spacing:.12em;font-size:12px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"+";font-size:18px;font-weight:400;color:var(--gold)}
+details.card[open]>summary::after{content:"\2212"}
+details.card[open]{padding-bottom:12px}details.card label+label{margin-top:8px}
+#nv{display:none;position:fixed;inset:0;z-index:999;pointer-events:none;background:#d00000;mix-blend-mode:multiply}
+:root[data-theme=night] #nv{display:block}
+:root[data-theme=night]{--bg:#000;--s1:#0a0000;--line:#2a0a0a}
+:root[data-theme=night],:root[data-theme=night] body{background:#000}
+:root[data-theme=hc]{--bg:#f6f7f9;--s1:#fff;--line:#aab3bf;--fg:#0a0f16;--mut:#3a4452;--gold:#7a4f00;--red:#b3261e;--ok:#17683c}
+:root[data-theme=hc],:root[data-theme=hc] body{background:var(--bg)}
+:root[data-theme=hc] #ar{--bg:#0b0d12;--s1:#12161e;--line:#222a36;--fg:#eef1f6;--mut:#7d8798;--gold:#c9a45c}
+:root[data-theme=hc] button.pri{color:#fff}:root[data-theme=hc] #tape{background:#0e1218;border-radius:10px}
+:root[data-theme=hc] .tabs button.on,:root[data-theme=hc] .clc button.on{background:#e7ebf0}
+:root[data-theme=hc] #ar .tabs button.on,:root[data-theme=hc] #ar .clc button.on{background:#1d2431}
+:root[data-theme=hc] #toast{background:rgba(255,255,255,.97)}
+:root[data-theme=hc] .al.bad{color:#8f1d17;background:rgba(217,83,79,.12)}:root[data-theme=hc] .al.warn{color:#6b4700;background:rgba(224,176,74,.18)}
+</style></head><body><div id="nv" aria-hidden="true"></div>
+<header><div class="brand">WMMHR <i>COMPASS</i></div><div style="display:flex;gap:6px;align-items:center"><div class="chip" id="thm" role="button" tabindex="0" aria-label="Change theme" style="cursor:pointer">DARK</div><div class="chip" id="inst" hidden style="cursor:pointer;color:var(--gold);border-color:var(--gold)">INSTALL</div><div class="chip">WMMHR2025 · n=133</div></div></header>
 <nav class="tabs"><button data-t="c" class="on">COMPASS</button><button data-t="a">AR LEVEL</button></nav>
 <div class="readout"><div id="hd">---.-<span>°</span></div><div id="dir">—</div><div id="ref">Press Start to begin</div></div>
 <div id="alert"></div>
@@ -82,13 +106,13 @@ input:focus{border-color:var(--gold)}
 <div class="m"><small>Inclination</small><b id="m-inc">—</b></div><div class="m"><small>Total field</small><b id="m-f">—</b></div>
 <div class="m"><small>Position</small><b id="m-pos">—</b></div><div class="m"><small>GPS accuracy</small><b id="m-acc">—</b></div><div class="m"><small>Model error (D)</small><b id="m-sig">—</b></div><div class="m"><small>Heading stability</small><b id="m-stab">—</b></div><div class="m"><small>Decl. change</small><b id="m-sv">—</b></div><div class="m"><small>UTM zone</small><b id="m-utm">—</b></div><div class="m"><small>Grid convergence</small><b id="m-gc">—</b></div><div class="m"><small>Grid variation</small><b id="m-gv">—</b></div>
 </section>
-<section class="card"><label>Heading trim (°) <input id="trim" type="number" step="0.1" value="0"></label>
-<div style="margin-top:4px">Offset applied to the displayed heading. Use it to remove residual sensor error by aiming at a target of known true bearing.</div></section>
-<section class="card"><label><input id="fuse" type="checkbox" style="width:auto" checked> Gyro fusion (absolute + relative orientation)</label>
+<details class="card" id="d-cal"><summary>CALIBRATION</summary><label>Heading trim (°) <input id="trim" type="number" step="0.1" value="0"></label>
+<div style="margin-top:4px">Offset applied to the displayed heading. Use it to remove residual sensor error by aiming at a target of known true bearing.</div>
+<label><input id="fuse" type="checkbox" style="width:auto" checked> Gyro fusion (absolute + relative orientation)</label>
 <label><input id="swon" type="checkbox" style="width:auto" checked> Use swing correction (replaces trim)</label>
-<div id="fst" style="margin-top:6px;line-height:1.5">—</div></section>
-<section class="card"><div class="row"><button id="lg">LOG: START</button><button id="lgx">EXPORT LOG</button><button id="lgc">CLEAR LOG</button></div><div id="lgi" style="margin-top:6px">—</div></section>
-<section class="card" id="tgc"><div style="color:var(--fg);font-weight:600;letter-spacing:.12em;font-size:11px">TARGET · BEARING &amp; DISTANCE</div>
+<div id="fst" style="margin-top:6px;line-height:1.5">—</div></details>
+<details class="card" id="d-log"><summary>SESSION LOG</summary><div class="row"><button id="lg">LOG: START</button><button id="lgx">EXPORT LOG</button><button id="lgc">CLEAR LOG</button></div><div id="lgi" style="margin-top:6px">—</div></details>
+<details class="card" id="tgc"><summary>TARGET · BEARING &amp; DISTANCE</summary>
 <label style="margin-top:6px"><input id="tg-in" type="text" inputmode="text" autocomplete="off" placeholder="-6.2088, 106.8456  or  6°12′31″S 106°50′44″E"> <button id="tg-set" style="flex:none;padding:7px 12px">Set</button></label>
 <div class="tgb"><button id="tg-here">MARK HERE</button><button id="tg-map" disabled>OPEN IN MAPS</button><button id="tg-clr" disabled>CLEAR</button></div>
 <canvas id="tg-cv"></canvas>
@@ -97,8 +121,8 @@ input:focus{border-color:var(--gold)}
 <div class="m"><small>Grid</small><b id="tg-g">—</b></div><div class="m"><small>Relative to heading</small><b id="tg-r">—</b></div>
 <div class="m" style="grid-column:span 2"><small>Bearing uncertainty (GPS ÷ distance)</small><b id="tg-s">—</b></div></section>
 <div id="tg-i" style="margin-top:6px;line-height:1.5">—</div>
-<div style="margin-top:4px">The bearing also drives the TARGET marker in AR LEVEL (overrides the typed azimuth). Elevation stays as typed there.</div></section>
-<section class="card"><label>Manual position <input id="mlat" placeholder="Latitude"> <input id="mlon" placeholder="Longitude"> <button id="mset" style="flex:none;padding:7px 12px">Set</button></label></section>
+<div style="margin-top:4px">The bearing also drives the TARGET marker in AR LEVEL (overrides the typed azimuth). Elevation stays as typed there.</div></details>
+<details class="card" id="d-pos"><summary>MANUAL POSITION</summary><label><input id="mlat" placeholder="Latitude"> <input id="mlon" placeholder="Longitude"> <button id="mset" style="flex:none;padding:7px 12px">Set</button></label></details>
 <section class="card" id="status">—</section>
 <div id="ar" hidden>
 <video id="vid" playsinline muted autoplay></video><canvas id="cv"></canvas>
@@ -9750,5 +9774,15 @@ addEventListener('appinstalled',()=>{ib.hidden=true});
 let wl=null;const getWL=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(e){}};
 document.getElementById('go').addEventListener('click',getWL);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.getElementById('go').textContent==='RUNNING')getWL()});
+</script>
+<script>
+(function(){const T=['dark','hc','night'],L={dark:'DARK',hc:'LIGHT',night:'NIGHT'},C={dark:'#0b0d12',hc:'#f6f7f9',night:'#000000'};
+const el=document.getElementById('thm'),m=document.querySelector('meta[name=theme-color]'),R=document.documentElement;
+const cur=()=>T.includes(R.dataset.theme)?R.dataset.theme:'dark';
+function ap(t){R.dataset.theme=t;el.textContent=L[t];if(m)m.content=C[t];try{localStorage.setItem('wmmhrTheme',t)}catch(e){}}
+const nx=()=>ap(T[(T.indexOf(cur())+1)%3]);ap(cur());el.onclick=nx;
+el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nx()}};
+document.querySelectorAll('details[id]').forEach(d=>{try{if(localStorage.getItem('wmmhrD_'+d.id)==='1')d.open=true}catch(e){}
+d.addEventListener('toggle',()=>{try{localStorage.setItem('wmmhrD_'+d.id,d.open?1:0)}catch(e){}})});})();
 </script>
 </body></html>

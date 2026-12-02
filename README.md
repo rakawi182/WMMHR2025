@@ -10,6 +10,12 @@ High-precision **true-north compass** and **AR level** for the browser, powered 
 - Heading trim, roll/pitch zeroing and one-tap heading calibration against the Sun
 - Built-in self-test against the official NOAA WMMHR2025 test values (12/12)
 
+## New in v3.5 — UI refresh
+- Compass tab: Calibration, Session log, Target and Manual position are now collapsible cards (open/closed state remembered). Readout, dial, tape and status stay visible.
+- Three themes from the header chip: DARK, LIGHT (high contrast for sunlight) and NIGHT (red filter). AR view stays dark in LIGHT.
+- 44 px minimum touch targets, larger small labels, visible keyboard focus ring.
+- Service worker cache `wmmhr-compass-v9`. Sensor, model and calculation code unchanged.
+
 ## New in v3.4 — Clinometer (AR LEVEL → CLINO)
 - Aim the box at a point: live elevation angle and grade (%). **MEASURE** averages 0.9 s of readings and rejects an unsteady hold (spread > 0.5°).
 - **Slots**: ANGLE (slope: angle, grade, 1:n, rise and slope length if a distance is entered), TOP and BASE (object height = d·(tan θtop − tan θbase); with TOP only, height = d·tan θtop + eye height). *d is the horizontal distance.*
