@@ -14,7 +14,7 @@ High-precision **true-north compass** and **AR level** for the browser, powered 
 - **MAGNETIC CHARTS · OFFLINE card (Report Section 4):** contours of D, I, H, F and Z computed on the device from the embedded coefficients (WMMHR2025 core field N=15, ellipsoid surface, marching squares on a 2° grid). World, north-polar and south-polar (stereographic, ±50°) views, an epoch slider for 2025.0–2030.0, Blackout (H < 2000 nT) and Caution (H < 6000 nT) shading, the dip poles at the chosen epoch, and your position.
 - Declination is not contoured inside the Blackout Zone, where it is invalid (Report §1.8). On the world chart, D is contoured every 2° within ±20° and every 10° beyond.
 - Accuracy: sampled contour points (3,132 for D, 130–271 for I, H, F) lie within 0.01 contour intervals at the median; the 99th percentile is 0.4 intervals for D (near the Caution Zone edges) and below 0.01 for I, H and F.
-- No coastline layer is bundled, to keep the offline file small.
+- **Coastline layer (optional, on by default; checkbox in the card):** Natural Earth 1:110m coastline (public domain), simplified to 0.3° (Douglas–Peucker, 2,437 points, about 15 KB embedded). It is for orientation only, not for navigation.
 
 ## New in v3.7 — December 2025 State of the Geomagnetic Field integration
 - **Kp → G scale fix:** follows the NOAA scale (G3 = Kp 7−…7+, G4 = 8−…9−, G5 = Kp 9 only). The previous rounding promoted Kp 9− to G5.
