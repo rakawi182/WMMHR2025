@@ -13,6 +13,7 @@ High-precision **true-north compass** and **AR level** for the browser, powered 
 ## New in v3.9 — GPS status
 - **GPS ACCURACY** tile now shows the state: `searching N s`, `denied`, `unavailable`, `no GPS API`, `old N s` (no update for 10 s) and `coarse` when the accuracy is worse than 100 m (usually a network, not satellite, fix). A hint line under the tiles says what to do (allow location, set Location to High accuracy, go outdoors; offline cold start can take 1-3 min, or use manual position). Sensor, fusion and model code unchanged.
 - Magnetic charts: optional coastline layer (Natural Earth 1:110m).
+- **Swing guide:** the swing info now ends with a NEXT line (points still needed, and the heading of the largest empty sector to aim at), the current Sun azimuth/elevation and whether the Sun is usable, and a collapsible HOW TO ADD SWING POINTS under the buttons. Fit and correction code unchanged.
 
 ## New in v3.8 — offline magnetic charts
 - **MAGNETIC CHARTS · OFFLINE card (Report Section 4):** contours of D, I, H, F and Z computed on the device from the embedded coefficients (WMMHR2025 core field N=15, ellipsoid surface, marching squares on a 2° grid). World, north-polar and south-polar (stereographic, ±50°) views, an epoch slider for 2025.0–2030.0, Blackout (H < 2000 nT) and Caution (H < 6000 nT) shading, the dip poles at the chosen epoch, and your position.

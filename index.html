@@ -163,6 +163,12 @@ details.card[open]{padding-bottom:12px}details.card label+label{margin-top:8px}
 <div class="r2"><button id="w-sun">ADD SWING POINT: SUN</button><button id="w-tgt">ADD SWING POINT: TARGET</button></div>
 <div class="r2"><button id="w-undo">UNDO LAST POINT</button><button id="w-rst">RESET SWING</button></div>
 <div id="w-info" style="margin-top:6px;line-height:1.5">—</div>
+<details style="margin-top:6px;line-height:1.5"><summary>HOW TO ADD SWING POINTS</summary>
+<ol style="margin:6px 0 0;padding-left:20px"><li>Stand outdoors, away from metal, vehicles and cables. Hold the phone steady until heading stability is below 1.5°.</li>
+<li><b>Sun:</b> aim the target box at the Sun using the on-screen view (never look at the Sun directly), then tap ADD SWING POINT: SUN. Works when the Sun is 0–75° above the horizon.</li>
+<li><b>Target:</b> set the bearing of a landmark (Target card: coordinates, or type its azimuth), aim the box at it, then tap ADD SWING POINT: TARGET.</li>
+<li>The Sun only covers headings near its azimuth, so use landmarks all around the horizon. Follow the NEXT line above. Aim for 8 or more points with no gap above 120°.</li>
+<li>Good fit: RMS below about 0.5°. UNDO removes the last point, RESET clears all.</li></ol></details>
 <div style="margin-top:6px">Swing: sight the Sun (or a target whose true bearing you entered above) with the phone pointing in different headings, hold steady, tap ADD. Spread points around 360°. Calibrate in the pose you will use and redo after toggling gyro fusion.</div>
 <div style="margin-top:8px">Zero: hold the phone against a known plumb/level reference first. Sun calibration: centre the Sun inside the box on screen, then tap. Never look at the Sun directly.</div>
 </div>
@@ -9405,9 +9411,17 @@ const swCorr=psi=>{if(!swC)return 0;const r=psi*DEG,c=swC.c;let v=c[0];if(swC.o>
 const hcorr=psi=>swOn&&swC?swCorr(psi):trim();
 const swSave=()=>{try{localStorage.setItem('swP',JSON.stringify(swP))}catch(e){}};
 function swAdd(psi,e){swP.push([+psi.toFixed(2),+e.toFixed(3)]);if(swP.length>40)swP.shift();swSave();swFit()}
-function swInfo(){if(!swP.length)return'Swing correction: no points yet (AR → SETTINGS → add points)';
- if(!swC)return'Swing: '+swP.length+' points';let lo=1e9,hi=-1e9;for(let a=0;a<360;a+=5){const v=swCorr(a);if(v<lo)lo=v;if(v>hi)hi=v}
- return'Swing: '+swP.length+' pts · '+['offset only (need ≥5 pts)','3-term fit (5-term needs ≥8 pts, gaps ≤120°)','5-term fit'][swC.o]+' · '+(swC.rms==null?'RMS n/a':'RMS '+swC.rms.toFixed(2)+'°')+' · correction '+lo.toFixed(1)+'…'+hi.toFixed(1)+'° · max gap '+swC.gap.toFixed(0)+'°'+(swC.gap>180?' ⚠ add targets in the empty sector':'')+' · '+(swOn?'<b class="ok">ACTIVE</b> (trim box ignored)':'off')}
+function swNext(){const n=swP.length,ps=swP.map(p=>((p[0]%360)+360)%360).sort((a,b)=>a-b);let gap=360,mid=0;
+ if(n){gap=0;for(let i=0;i<n;i++){const a=ps[i],b=i<n-1?ps[i+1]:ps[0]+360;if(b-a>gap){gap=b-a;mid=(a+gap/2)%360}}}
+ let m;const near=n?' Aim at a landmark of known bearing near <b>'+mid.toFixed(0)+'°</b> (empty sector, gap '+gap.toFixed(0)+'°).':'';
+ if(n<5)m='<b>NEXT:</b> '+(n?(5-n)+' more point'+(5-n>1?'s':'')+' for the 3-term fit.':'add your first point (Sun or a landmark of known bearing); you need 5, ideally 8 or more.')+near;
+ else if(n<8||gap>120)m='<b>NEXT:</b> '+(n<8?(8-n)+' more point'+(8-n>1?'s':'')+' for the 5-term fit':'fill the largest gap (needs ≤120°)')+'.'+near;
+ else m='<b class="ok">Coverage complete</b> ('+n+' pts, max gap '+gap.toFixed(0)+'°). Add more only if the RMS stays above about 0.5°.';
+ if(loc){const sp=sunPos(new Date(),loc.lat,loc.lon);m+='<br>Sun now: az '+sp.az.toFixed(0)+'° · el '+sp.el.toFixed(0)+'° · '+((sp.el<-1||sp.el>75)?'not usable (needs 0–75°)':'usable')+'. The Sun only gives headings near its own azimuth.'}
+ return m}
+function swInfo(){if(!swP.length)return'Swing correction: no points yet.<br>'+swNext();
+ if(!swC)return'Swing: '+swP.length+' points<br>'+swNext();let lo=1e9,hi=-1e9;for(let a=0;a<360;a+=5){const v=swCorr(a);if(v<lo)lo=v;if(v>hi)hi=v}
+ return'Swing: '+swP.length+' pts · '+['offset only (need ≥5 pts)','3-term fit (5-term needs ≥8 pts, gaps ≤120°)','5-term fit'][swC.o]+' · '+(swC.rms==null?'RMS n/a':'RMS '+swC.rms.toFixed(2)+'°')+' · correction '+lo.toFixed(1)+'…'+hi.toFixed(1)+'° · max gap '+swC.gap.toFixed(0)+'°'+(swC.gap>180?' ⚠ add targets in the empty sector':'')+' · '+(swOn?'<b class="ok">ACTIVE</b> (trim box ignored)':'off')+'<br>'+swNext()}
 function fusStat(){let s;
  if(!fuseOn)s='Gyro fusion: <b>OFF</b> (absolute sensor only)';
  else if(fuseAct())s='Gyro fusion: <b class="ok">ON</b> · yaw offset '+(thF/DEG).toFixed(1)+'° · innovation '+(innov>=0?'+':'−')+Math.abs(innov).toFixed(2)+'° · magnetic trust '+Math.round(gateF()*100)+'%';
