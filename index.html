@@ -9267,12 +9267,141 @@ function sv(lat,lon,hKm,yr){const p0=field(lat,lon,hKm,yr),p1=field(lat,lon,hKm,
 function coef(n,m,yr){const k=ix(n,m),dt=yr-epoch;return[G[k]+dt*GD[k],H[k]+dt*HD[k]]}
 return{field,sv,coef,epoch}})();
 function decYear(d){const y=d.getUTCFullYear(),a=Date.UTC(y,0,1),b=Date.UTC(y+1,0,1);return y+(d-a)/(b-a)}
+/* ===== IGRF-14 (IAGA V-MOD, 2024): independent cross-check model, degree 13, epochs 2020.0 (DGRF) and 2025.0, SV 2025-2030 (degree 8). Columns: n m g2020 h2020 g2025 h2025 gSV hSV ===== */
+const IGRFC=`1 0 -29403.4 0 -29350 0 12.6 0
+1 1 -1451.37 4653.35 -1410.3 4545.5 10 -21.5
+2 0 -2499.78 0 -2556.2 0 -11.2 0
+2 1 2981.96 -2991.72 2950.9 -3133.6 -5.3 -27.3
+2 2 1676.85 -734.62 1648.7 -814.2 -8.3 -11.1
+3 0 1363 0 1360.9 0 -1.5 0
+3 1 -2380.8 -81.96 -2404.2 -56.9 -4.4 3.8
+3 2 1236.06 241.8 1243.8 237.6 0.4 -0.2
+3 3 525.6 -542.52 453.4 -549.6 -15.6 -3.9
+4 0 902.82 0 894.7 0 -1.7 0
+4 1 809.47 282.1 799.6 278.6 -2.3 -1.3
+4 2 86.18 -158.5 55.8 -134 -5.8 4.1
+4 3 -309.47 199.75 -281.1 212 5.4 1.6
+4 4 47.44 -350.3 12 -375.4 -6.8 -4.1
+5 0 -234.42 0 -232.9 0 0.6 0
+5 1 363.26 47.52 369 45.3 1.3 -0.5
+5 2 187.86 208.36 187.2 220 0 2.1
+5 3 -140.73 -121.43 -138.7 -122.9 0.7 0.5
+5 4 -151.16 32.09 -141.9 42.9 2.3 1.7
+5 5 13.98 99.14 20.9 106.2 1 1.9
+6 0 65.97 0 64.3 0 -0.2 0
+6 1 65.56 -19.22 63.8 -18.4 -0.3 0.3
+6 2 72.96 25.02 76.7 16.8 0.8 -1.6
+6 3 -121.57 52.76 -115.7 48.9 1.2 -0.4
+6 4 -36.06 -64.4 -40.9 -59.8 -0.8 0.8
+6 5 13.6 8.96 14.9 10.9 0.4 0.7
+6 6 -64.8 68.04 -60.8 72.8 0.9 0.9
+7 0 80.54 0 79.6 0 -0.1 0
+7 1 -76.63 -51.5 -76.9 -48.9 -0.1 0.6
+7 2 -8.23 -16.85 -8.8 -14.4 -0.1 0.5
+7 3 56.45 2.36 59.3 -1 0.5 -0.7
+7 4 15.8 23.56 15.8 23.5 -0.1 0
+7 5 6.3 -2.19 2.5 -7.4 -0.8 -0.9
+7 6 -7.21 -27.19 -11.2 -25.1 -0.8 0.5
+7 7 9.77 -1.9 14.3 -2.2 0.9 -0.3
+8 0 23.66 0 23.1 0 -0.1 0
+8 1 9.74 8.43 10.9 7.2 0.2 -0.3
+8 2 -17.49 -15.23 -17.5 -12.6 0 0.4
+8 3 -0.49 12.83 2 11.5 0.4 -0.3
+8 4 -21.07 -11.76 -21.8 -9.7 -0.1 0.4
+8 5 15.28 14.94 16.9 12.7 0.3 -0.5
+8 6 13.65 3.62 14.9 0.7 0.1 -0.6
+8 7 -16.59 -6.9 -16.8 -5.2 0 0.3
+8 8 -0.34 2.9 1 3.9 0.3 0.2
+9 0 5.03 0 4.7 0 0 0
+9 1 8.36 -23.44 8 -24.8 0 0
+9 2 2.84 11.04 3 12.1 0 0
+9 3 -1.48 9.86 -0.2 8.3 0 0
+9 4 -1.14 -5.13 -2.5 -3.4 0 0
+9 5 -13.22 -6.2 -13.1 -5.3 0 0
+9 6 1.08 7.79 2.4 7.2 0 0
+9 7 8.82 0.4 8.6 -0.6 0 0
+9 8 -9.23 -1.44 -8.7 0.8 0 0
+9 9 -11.86 9.6 -12.8 9.8 0 0
+10 0 -1.84 0 -1.3 0 0 0
+10 1 -6.25 3.38 -6.4 3.3 0 0
+10 2 -0.11 -0.18 0.2 0.1 0 0
+10 3 1.66 3.5 2 2.5 0 0
+10 4 -0.86 4.86 -1 5.4 0 0
+10 5 0.65 -8.62 -0.5 -9 0 0
+10 6 -0.88 -0.11 -0.9 0.4 0 0
+10 7 1.88 -4.26 1.5 -4.2 0 0
+10 8 1.44 -3.43 0.9 -3.8 0 0
+10 9 -2.38 -0.1 -2.6 0.9 0 0
+10 10 -3.84 -8.84 -3.9 -9 0 0
+11 0 2.96 0 3 0 0 0
+11 1 -1.36 -0.02 -1.4 0 0 0
+11 2 -2.51 2.5 -2.5 2.8 0 0
+11 3 2.31 -0.55 2.4 -0.6 0 0
+11 4 -0.85 -0.39 -0.6 0.1 0 0
+11 5 0.28 0.62 0 0.5 0 0
+11 6 -0.66 -0.21 -0.6 -0.3 0 0
+11 7 -0.07 -1.66 -0.1 -1.2 0 0
+11 8 1.44 -1.6 1.1 -1.7 0 0
+11 9 -0.59 -2.98 -1 -2.9 0 0
+11 10 0.18 -1.97 -0.1 -1.8 0 0
+11 11 3.09 -2.51 2.6 -2.3 0 0
+12 0 -2 0 -2 0 0 0
+12 1 -0.13 -1.15 -0.1 -1.2 0 0
+12 2 0.43 0.52 0.4 0.6 0 0
+12 3 1.28 1.37 1.2 1 0 0
+12 4 -1.14 -1.81 -1.2 -1.5 0 0
+12 5 0.71 0.08 0.6 0 0 0
+12 6 0.31 0.71 0.5 0.6 0 0
+12 7 0.49 -0.15 0.5 -0.2 0 0
+12 8 -0.26 0.55 -0.1 0.8 0 0
+12 9 -0.47 0.16 -0.5 0.1 0 0
+12 10 0.09 -0.93 -0.2 -0.9 0 0
+12 11 -1.13 -0.04 -1.2 0.1 0 0
+12 12 -0.33 0.52 -0.7 0.2 0 0
+13 0 0.08 0 0.2 0 0 0
+13 1 -0.93 -0.88 -0.9 -0.9 0 0
+13 2 0.53 0.64 0.6 0.7 0 0
+13 3 0.72 1.4 0.7 1.2 0 0
+13 4 -0.3 -0.38 -0.2 -0.3 0 0
+13 5 0.75 -1.31 0.5 -1.3 0 0
+13 6 -0.01 -0.09 0.1 -0.1 0 0
+13 7 0.76 0.29 0.7 0.2 0 0
+13 8 -0.05 -0.11 0 -0.2 0 0
+13 9 0.37 0.47 0.3 0.5 0 0
+13 10 0.13 0.54 0.2 0.6 0 0
+13 11 0.45 -0.41 0.4 -0.6 0 0
+13 12 -0.46 -0.36 -0.5 -0.3 0 0
+13 13 -0.4 -0.6 -0.4 -0.5 0 0`;
+const IGRF=(()=>{const N=13,T=(N+1)*(N+2)/2,A=6371.2,a=6378.137,f=1/298.257223563,e2=f*(2-f),R=Math.PI/180,ix=(n,m)=>n*(n+1)/2+m;
+const C=Array.from({length:6},()=>new Float64Array(T));
+for(const l of IGRFC.trim().split('\n')){const p=l.split(' ').map(Number),k=ix(p[0],p[1]);for(let i=0;i<6;i++)C[i][k]=p[2+i]}
+const P=new Float64Array(T),dP=new Float64Array(T),cm=new Float64Array(N+1),sm=new Float64Array(N+1),q=new Float64Array(N+1);
+function field(lat,lon,hKm,yr){lat=Math.max(-90+1e-7,Math.min(90-1e-7,lat));
+ const sp=Math.sin(lat*R),cp=Math.cos(lat*R),Rc=a/Math.sqrt(1-e2*sp*sp),p=(Rc+hKm)*cp,z=(Rc*(1-e2)+hKm)*sp,r=Math.hypot(p,z),gl=Math.atan2(z,p),c=z/r,s=p/r,lam=lon*R;
+ P[0]=1;dP[0]=0;
+ for(let n=1;n<=N;n++){const k=ix(n,n),j=ix(n-1,n-1),w=n==1?1:Math.sqrt((2*n-1)/(2*n));P[k]=w*s*P[j];dP[k]=w*(s*dP[j]+c*P[j]);
+  for(let m=0;m<n;m++){const k1=ix(n,m),a1=ix(n-1,m),d=Math.sqrt(n*n-m*m);let pp=(2*n-1)*c*P[a1],dd=(2*n-1)*(c*dP[a1]-s*P[a1]);
+   if(m<=n-2){const a2=ix(n-2,m),e=Math.sqrt((n-1)*(n-1)-m*m);pp-=e*P[a2];dd-=e*dP[a2]}P[k1]=pp/d;dP[k1]=dd/d}}
+ for(let m=0;m<=N;m++){cm[m]=Math.cos(m*lam);sm[m]=Math.sin(m*lam)}
+ const ar=A/r;q[0]=ar*ar;for(let n=1;n<=N;n++)q[n]=q[n-1]*ar;
+ const late=yr>=2025,tt=(yr-2020)/5,ts=Math.min(yr,2030)-2025;let Br=0,Bt=0,Bp=0;
+ for(let n=1;n<=N;n++){const qn=q[n];for(let m=0;m<=n;m++){const k=ix(n,m);
+  const g=late?C[2][k]+ts*C[4][k]:C[0][k]+tt*(C[2][k]-C[0][k]),h=late?C[3][k]+ts*C[5][k]:C[1][k]+tt*(C[3][k]-C[1][k]);
+  const u=g*cm[m]+h*sm[m];Br+=qn*(n+1)*u*P[k];Bt-=qn*u*dP[k];Bp+=qn*m*(g*sm[m]-h*cm[m])*P[k]}}
+ Bp=s>1e-10?Bp/s:0;const psi=lat*R-gl,X=-Bt*Math.cos(psi)-Br*Math.sin(psi),Y=Bp,Z=Bt*Math.sin(psi)-Br*Math.cos(psi),Hh=Math.hypot(X,Y);
+ return{X,Y,Z,H:Hh,F:Math.hypot(Hh,Z),D:Math.atan2(Y,X)/R,I:Math.atan2(Z,Hh)/R}}
+return{field}})();
+// Cross-check: WMMHR2025 core (degree <= 15, same scale as IGRF) against IGRF-14. dB = vector difference in nT; cD, cF = crustal part (full WMMHR minus core N<=15).
+function igrfCmp(lat,lon,hKm,yr){if(!(yr>=2020&&yr<=2030.5))return null;const w=WMM.field(lat,lon,hKm,yr,15),g=IGRF.field(lat,lon,hKm,yr);
+ const u=WMM.field(lat,lon,hKm,yr);return{dD:((w.D-g.D+540)%360)-180,dI:w.I-g.I,dF:w.F-g.F,dB:Math.hypot(w.X-g.X,w.Y-g.Y,w.Z-g.Z),cD:((u.D-w.D+540)%360)-180,cF:u.F-w.F}}
+/* pyIGRF14 reference values (IGRF14.SHC, geodetic WGS-84): [yr,h_km,lat,lon,X,Y,Z,F,D,I] */
+const IGT=[[2025.0,0,80,0,6527.398,141.596,54782.531,55170.215,1.2427,83.2036],[2025.0,0,0,120,39676.187,-111.162,-10576.076,41061.728,-0.1605,-14.9256],[2025.0,0,-80,240,6116.209,15740.097,-52029.915,54701.652,68.7651,-72.0188],[2025.0,0,-26.22,-60.03,18220.286,-4228.856,-11716.821,22071.383,-13.0668,-32.0636],[2026.92,0.1,-7.522,112.566,38346.853,527.561,-22714.994,44572.754,0.7882,-30.6383],[2027.5,2,45,-100,18019.878,1510.994,50720.83,53847.95,4.7931,70.3777],[2022.5,0,30,30,31042.701,2487.988,30648.931,43694.351,4.5823,44.5426],[2029.0,10,-60,-60,18741.268,3105.777,-26827.227,32872.193,9.4095,-54.697],[2020.0,0,10,10,33970.366,114.508,-2224.999,34043.347,0.1931,-3.7474],[2030.0,0.5,-35,150,23227.396,5324.299,-52515.649,57669.347,12.9106,-65.5931],[2024.3,0,60,-20,15104.642,-2482.741,49163.134,51491.047,-9.3342,72.7056],[2026.0,0,-1.5,100,40457.868,-16.392,-14689.804,43042.185,-0.0232,-19.9554]];
 function selfTest(){const G=[],wr=a=>((a+540)%360)-180,
  grp=(name,tol,unit)=>{const g={name,tol,unit,n:0,bad:0,max:0};G.push(g);return g},
  chk=(g,v,ref)=>{const d=Math.abs(v-ref);g.n++;if(d>g.max)g.max=d;if(!(d<=g.tol))g.bad++};
  // tolerances: half a unit of the last printed digit of the report tables (0.05 nT, 0.005 deg) plus margin; Report 1.10 allows 0.1 nT and 0.1 nT/yr
  const gX=grp('Table 7 · X Y Z H F',0.06,'nT'),gA=grp('Table 7 · I D',0.006,'°'),gG=grp('Table 7 · GV (UPS)',0.006,'°'),
-  gS=grp('Table 7 · SV X Y Z H F',0.06,'nT/yr'),gSA=grp('Table 7 · SV I D',0.006,'°/yr'),gH=grp('Table 3c · 15 digits',1e-5,'nT, °'),gP=grp('§1.4 · geographic poles',0.06,'nT');
+  gS=grp('Table 7 · SV X Y Z H F',0.06,'nT/yr'),gSA=grp('Table 7 · SV I D',0.006,'°/yr'),gH=grp('Table 3c · 15 digits',1e-5,'nT, °'),gP=grp('§1.4 · geographic poles',0.06,'nT'),gI=grp('IGRF-14 · X Y Z F vs pyIGRF14',0.02,'nT'),gIA=grp('IGRF-14 · D I vs pyIGRF14',0.0005,'°');
  for(let i=0;i<TV7.length;i++){const t=TV7[i],f=WMM.field(t[2],t[3],t[1],t[0]);
   chk(gX,f.X,t[4]);chk(gX,f.Y,t[5]);chk(gX,f.Z,t[6]);chk(gX,f.H,t[7]);chk(gX,f.F,t[8]);chk(gA,f.I,t[9]);chk(gA,f.D,t[10]);
   if(t[11]!=null)chk(gG,wr(f.D-(t[2]>0?t[3]:-t[3])),t[11]);
@@ -9281,6 +9410,7 @@ function selfTest(){const G=[],wr=a=>((a+540)%360)-180,
  chk(gH,o.X,5991.6475876618);chk(gH,o.Y,14743.2873676966);chk(gH,o.Z,-49359.6673242538);chk(gH,o.F,51861.7500821388);chk(gH,o.H,15914.2817375217);chk(gH,o.D,1.1847863334*RD);chk(gH,o.I,-1.2589045281*RD);
  const h0=6371.2-6378.137*(1-1/298.257223563),pn=WMM.field(90,0,h0,2025),ps=WMM.field(-90,0,h0,2025); // Report 1.4: r = 6371.2 km above each pole, lambda = 0
  chk(gP,pn.X,1702.7);chk(gP,pn.Y,425.2);chk(gP,pn.Z,56441.4);chk(gP,ps.X,14243.1);chk(gP,ps.Y,-8718.6);chk(gP,ps.Z,-51359.1);
+ for(const t of IGT){const o=IGRF.field(t[2],t[3],t[1],t[0]);chk(gI,o.X,t[4]);chk(gI,o.Y,t[5]);chk(gI,o.Z,t[6]);chk(gI,o.F,t[7]);chk(gIA,wr(o.D-t[8]),0);chk(gIA,o.I,t[9])}
  let n=0,bad=0;for(const g of G){n+=g.n;bad+=g.bad}return{bad,n,groups:G}}
 /* ===== Orientasi: quaternion, SLERP, heading tilt-compensated ===== */
 function qEuler(al,be,ga){const r=Math.PI/180,x=be*r/2,y=ga*r/2,z=al*r/2,cX=Math.cos(x),sX=Math.sin(x),cY=Math.cos(y),sY=Math.sin(y),cZ=Math.cos(z),sZ=Math.sin(z);
@@ -9300,7 +9430,7 @@ az=Math.atan2(-Math.sin(Hh),Math.tan(de)*Math.cos(lat*D)-Math.sin(lat*D)*Math.co
 if(e>-1)e+=1.02/Math.tan((e+10.3/(e+5.11))*D)/60;return{az:((az/D)%360+360)%360,el:e}}
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
-let ck='',cf=null,q=null,pos=null,man=null,modeI=0,dDdt=null,gc=null,gz='—',stab=null,sig=null,magF=null,src='—',run=false,lastUi=0,lastTape=-99;
+let ck='',cf=null,cg=null,q=null,pos=null,man=null,modeI=0,dDdt=null,gc=null,gz='—',stab=null,sig=null,magF=null,src='—',run=false,lastUi=0,lastTape=-99;
 const f2=(r,x,y)=>`${(Math.sin(r)*x).toFixed(2)}`;
 let h='';
 for(let i=0;i<720;i++){const a=i/2,r=a*Math.PI/180,sn=Math.sin(r),cs=-Math.cos(r);let l,c;
@@ -9315,7 +9445,7 @@ function tape(hd){let s='';const lo=Math.floor((hd-7.8)*10),hi=Math.ceil((hd+7.8
   else if(k==5)s+=`<line class="t2" x1="${x}" x2="${x}" y1="0" y2="11"/>`;
   else s+=`<line class="t3" x1="${x}" x2="${x}" y1="0" y2="6"/>`}
  $('tg').innerHTML=s}
-const st=selfTest();$('status').dataset.t=st.bad?`<b class="bad">WMMHR2025 self-test FAILED (${st.bad}/${st.n})</b>`:`<b class="ok">WMMHR2025 self-test passed ${st.n}/${st.n}</b> against NOAA reference values (Tables 3c, 7, §1.4)`;
+const st=selfTest();$('status').dataset.t=st.bad?`<b class="bad">WMMHR2025 self-test FAILED (${st.bad}/${st.n})</b>`:`<b class="ok">WMMHR2025 self-test passed ${st.n}/${st.n}</b> against NOAA reference values (Tables 3c, 7, §1.4) and IGRF-14 (pyIGRF14)`;
 {const fm=v=>v<1e-3?v.toExponential(1):v.toFixed(3);$('aud').innerHTML=st.groups.map(g=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${g.name} (${g.n})</span><span class="${g.bad?'bad':'ok'}">max ${fm(g.max)} ${g.unit}</span></div>`).join('')+'<div style="margin-top:4px">Source: NOAA/BGS technical report, WMM2025/WMMHR2025. Tolerance = half the last printed digit (0.05 nT, 0.005°) + margin; Table 3c to 1e-5.</div>'}
 try{$('trim').value=localStorage.getItem('trim')||0}catch(e){}
 const trim=()=>parseFloat($('trim').value)||0;
@@ -9422,11 +9552,13 @@ function swNext(){const n=swP.length,ps=swP.map(p=>((p[0]%360)+360)%360).sort((a
 function swInfo(){if(!swP.length)return'Swing correction: no points yet.<br>'+swNext();
  if(!swC)return'Swing: '+swP.length+' points<br>'+swNext();let lo=1e9,hi=-1e9;for(let a=0;a<360;a+=5){const v=swCorr(a);if(v<lo)lo=v;if(v>hi)hi=v}
  return'Swing: '+swP.length+' pts · '+['offset only (need ≥5 pts)','3-term fit (5-term needs ≥8 pts, gaps ≤120°)','5-term fit'][swC.o]+' · '+(swC.rms==null?'RMS n/a':'RMS '+swC.rms.toFixed(2)+'°')+' · correction '+lo.toFixed(1)+'…'+hi.toFixed(1)+'° · max gap '+swC.gap.toFixed(0)+'°'+(swC.gap>180?' ⚠ add targets in the empty sector':'')+' · '+(swOn?'<b class="ok">ACTIVE</b> (trim box ignored)':'off')+'<br>'+swNext()}
+const sgn=(v,d)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d);
 function fusStat(){let s;
  if(!fuseOn)s='Gyro fusion: <b>OFF</b> (absolute sensor only)';
  else if(fuseAct())s='Gyro fusion: <b class="ok">ON</b> · yaw offset '+(thF/DEG).toFixed(1)+'° · innovation '+(innov>=0?'+':'−')+Math.abs(innov).toFixed(2)+'° · magnetic trust '+Math.round(gateF()*100)+'%';
  else s='Gyro fusion: waiting for RelativeOrientationSensor (unavailable in this browser → absolute sensor only)';
  s+='<br>Field check vs WMMHR2025: '+(dLvl==null?'n/a (needs Magnetometer API and position)':'ΔF '+(dF>=0?'+':'−')+Math.abs(dF*100).toFixed(1)+'% · Δdip '+(dI>=0?'+':'−')+Math.abs(dI).toFixed(1)+'° · '+['<b class="ok">OK</b>','<b style="color:#e0b04a">WARN</b>','<b class="bad">ANOMALY</b>'][dLvl]);
+ s+='<br>Model cross-check vs IGRF-14 (WMMHR core N≤15): '+(!loc||!cg?'n/a (needs position, epoch 2020–2030)':'ΔD '+sgn(cg.dD,2)+'° · ΔI '+sgn(cg.dI,2)+'° · ΔF '+sgn(cg.dF,1)+' nT · '+(cg.dB<=60?'<b class="ok">OK</b>':cg.dB<=150?'<b style="color:#e0b04a">CHECK</b>':'<b class="bad">MISMATCH</b>')+'<br>Crustal part (WMMHR N16–133): ΔD '+sgn(cg.cD,2)+'° · ΔF '+sgn(cg.cF,0)+' nT');
  s+='<br>Innovation check (gyro vs magnetic heading): '+(iLvl==null?'n/a (needs fusion and a steady phone for ≥5 s)':'σ '+iStd.toFixed(2)+'° (5 s) · now '+(innov>=0?'+':'−')+Math.abs(innov).toFixed(2)+'° · '+['<b class="ok">OK</b>','<b style="color:#e0b04a">WARN</b>','<b class="bad">ANOMALY</b>'][iLvl]);
  return s+'<br>'+swInfo()}
 /* session log: 5 Hz, flushed every 25 rows to its own IndexedDB ('wmmhr-log') so a killed tab loses ≤5 s */
@@ -9469,7 +9601,7 @@ const W=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW
 const sg=(v,d)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d)+'°';
 let mag=null,dec=null,fl=null,loc=null,yr=0;
 function frame(t){requestAnimationFrame(frame);if(lastFt){const dt=t-lastFt;if(dt>0)fpsE+=.05*(1000/dt-fpsE)}lastFt=t;loc=pos||man;fl=null;
-if(loc){yr=decYear(new Date());const key=loc.lat.toFixed(4)+loc.lon.toFixed(4)+loc.alt.toFixed(2)+Math.floor(yr*1e5);if(key!=ck){ck=key;cf=WMM.field(loc.lat,loc.lon,loc.alt,yr);const a1=WMM.field(loc.lat,loc.lon,loc.alt,yr-.5),a2=WMM.field(loc.lat,loc.lon,loc.alt,yr+.5);dDdt=((a2.D-a1.D+540)%360-180)*60;const gv=gridConv(loc.lat,loc.lon);gc=gv?gv.g:null;gz=gv?gv.z:'—'}fl=cf}
+if(loc){yr=decYear(new Date());const key=loc.lat.toFixed(4)+loc.lon.toFixed(4)+loc.alt.toFixed(2)+Math.floor(yr*1e5);if(key!=ck){ck=key;cf=WMM.field(loc.lat,loc.lon,loc.alt,yr);cg=igrfCmp(loc.lat,loc.lon,loc.alt,yr);const a1=WMM.field(loc.lat,loc.lon,loc.alt,yr-.5),a2=WMM.field(loc.lat,loc.lon,loc.alt,yr+.5);dDdt=((a2.D-a1.D+540)%360-180)*60;const gv=gridConv(loc.lat,loc.lon);gc=gv?gv.g:null;gz=gv?gv.z:'—'}fl=cf}
 dec=fl?fl.D:null;if(typeof tgtSync==='function')tgtSync();sig=fl?Math.sqrt(.0625+Math.pow(5205/fl.H,2)):null;
 if(q){mag=magHeading(q);let hd=mag+modeOff();hd=((hd+hcorr(mag))%360+360)%360;lastHd=hd;if(logOn)logRow(t,hd);if(!arOn){
  $('hd').firstChild.nodeValue=hd.toFixed(1);$('dir').textContent=W[Math.round(hd/22.5)%16];
